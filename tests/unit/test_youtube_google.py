@@ -87,6 +87,37 @@ class TestUploadVideo:
         assert body["status"]["privacyStatus"] == "unlisted"
 
     @pytest.mark.asyncio
+    async def test_upload_declares_synthetic_media_by_default(
+        self, provider: GoogleProvider, mock_service: MagicMock, tmp_path: Path,
+    ) -> None:
+        provider._service = mock_service
+        video = tmp_path / "video.mp4"
+        video.write_bytes(b"fake video data")
+
+        await provider.upload_video(video_path=video, title="t", description="d")
+
+        body = mock_service.videos.return_value.insert.call_args.kwargs["body"]
+        assert body["status"]["containsSyntheticMedia"] is True
+
+    @pytest.mark.asyncio
+    async def test_upload_synthetic_media_can_be_disabled(
+        self, provider: GoogleProvider, mock_service: MagicMock, tmp_path: Path,
+    ) -> None:
+        provider._service = mock_service
+        video = tmp_path / "video.mp4"
+        video.write_bytes(b"fake video data")
+
+        await provider.upload_video(
+            video_path=video,
+            title="t",
+            description="d",
+            settings=UploadSettings(contains_synthetic_media=False),
+        )
+
+        body = mock_service.videos.return_value.insert.call_args.kwargs["body"]
+        assert body["status"]["containsSyntheticMedia"] is False
+
+    @pytest.mark.asyncio
     async def test_upload_with_progress(
         self, provider: GoogleProvider, mock_service: MagicMock, tmp_path: Path,
     ) -> None:

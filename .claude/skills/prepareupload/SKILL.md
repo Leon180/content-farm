@@ -28,6 +28,8 @@ Prepare YouTube upload for: $ARGUMENTS
 3. **Creates `youtube_meta.json`** with editable metadata, including:
    - `chapters[]` list (empty for short-form, populated for long-form)
    - Description with chapter timestamps pre-pended (long-form only)
+   - `contains_synthetic_media` — YouTube's altered/synthetic content disclosure, copied from `script.ai_disclosure` (default `true`: TTS narration + AI visuals)
+   - `unverified_numbers[]` — narration numbers that could not be matched (±5%) to any number in `$0/research.md`. Missing research.md → every number ≥ 11 is listed
 
 ## Verify
 
@@ -61,6 +63,8 @@ After completion, check:
 
 Tell the user:
 1. Review and edit `$0/upload/youtube_meta.json`
+   - If `unverified_numbers` is non-empty, show every entry. Each one must be checked against a real source; fix the narration (and re-record) or add the source to research.md, then delete the entry. **Upload refuses to run while the list is non-empty.** Derived numbers (e.g. 2019−1981 = 「三十八年」) are expected here — confirm the arithmetic, then clear them.
+   - Only set `contains_synthetic_media` to `false` if no realistic AI voice or imagery is used
 2. For long-form: confirm the chapter titles in description are accurate + match the content
 3. Run `/project:upload $0`
 

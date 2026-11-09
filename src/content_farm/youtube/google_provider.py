@@ -95,6 +95,7 @@ class GoogleProvider:
             "status": {
                 "privacyStatus": settings.privacy_status,
                 "madeForKids": settings.made_for_kids,
+                "containsSyntheticMedia": settings.contains_synthetic_media,
             },
         }
 

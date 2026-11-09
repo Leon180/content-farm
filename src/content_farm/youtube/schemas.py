@@ -16,6 +16,9 @@ class UploadSettings(BaseModel):
     privacy_status: str = "private"  # "private" | "unlisted" | "public"
     category_id: str = "22"  # People & Blogs
     made_for_kids: bool = False
+    # YouTube "altered or synthetic content" disclosure (status.containsSyntheticMedia).
+    # Defaults on: narration is TTS and visuals are AI-generated.
+    contains_synthetic_media: bool = True
     default_language: str = "zh-TW"
     chunk_size_bytes: int = Field(default=256 * 1024 * 1024, ge=1)  # 256MB
 

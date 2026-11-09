@@ -4,21 +4,30 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from content_farm.script_gen.schemas import ChapterOutline, Script
 from content_farm.youtube.schemas import UploadSettings
+
+
+class UnverifiedNumbersError(RuntimeError):
+    """Raised when youtube_meta.json still lists numbers nobody has verified."""
 
 
 def generate_meta_template(
     script: Script,
     run_dir: Path,
     portrait_video_path: Path,
+    unverified_numbers: tuple[str, ...] = (),
 ) -> dict:
     """Build a youtube_meta dict pre-filled from script data.
 
     Returns a plain dict so the user can freely edit fields in the JSON file.
     For long-form scripts with ``chapters[]``, includes a ``chapters`` list
     of ``{timestamp, title}`` objects for human review + edit.
+
+    ``unverified_numbers`` lists narration numbers the fact check could not
+    match against research; upload is blocked until the user clears them.
     """
     defaults = UploadSettings()
 
@@ -29,6 +38,7 @@ def generate_meta_template(
         "privacy_status": defaults.privacy_status,
         "category_id": defaults.category_id,
         "made_for_kids": defaults.made_for_kids,
+        "contains_synthetic_media": script.ai_disclosure,
         "default_language": script.language,
         "video_path": str(portrait_video_path.relative_to(run_dir)),
         "thumbnail_path": _find_relative(run_dir, "thumbnails", ("*.png", "*.jpg")),
@@ -37,7 +47,44 @@ def generate_meta_template(
             {"timestamp": _format_timestamp(ch.start_timestamp), "title": ch.title}
             for ch in getattr(script, "chapters", ()) or ()
         ],
+        "unverified_numbers": list(unverified_numbers),
     }
+
+
+def upload_settings_from_meta(meta: dict[str, Any]) -> UploadSettings:
+    """Build UploadSettings from a (possibly hand-edited) youtube_meta dict.
+
+    Missing keys fall back to UploadSettings defaults, so metas written before
+    ``contains_synthetic_media`` existed still declare synthetic media.
+    """
+    defaults = UploadSettings()
+    return UploadSettings(
+        privacy_status=meta.get("privacy_status", defaults.privacy_status),
+        category_id=meta.get("category_id", defaults.category_id),
+        made_for_kids=meta.get("made_for_kids", defaults.made_for_kids),
+        default_language=meta.get("default_language", defaults.default_language),
+        contains_synthetic_media=meta.get(
+            "contains_synthetic_media", defaults.contains_synthetic_media,
+        ),
+    )
+
+
+def ensure_ready_for_upload(meta: dict[str, Any]) -> None:
+    """Refuse upload while ``unverified_numbers`` still has entries.
+
+    The user verifies each number against a source, fixes the narration if
+    needed, then deletes the entry from youtube_meta.json.
+    """
+    pending = meta.get("unverified_numbers") or []
+    if pending:
+        listing = "\n".join(f"  - {item}" for item in pending)
+        msg = (
+            f"{len(pending)} narration number(s) not found in research.md:\n"
+            f"{listing}\n"
+            "Verify each one, then remove it from unverified_numbers "
+            "in youtube_meta.json."
+        )
+        raise UnverifiedNumbersError(msg)
 
 
 def _find_relative(run_dir: Path, subdir: str, globs: tuple[str, ...]) -> str:

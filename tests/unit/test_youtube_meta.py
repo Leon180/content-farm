@@ -16,8 +16,11 @@ from content_farm.script_gen.schemas import (
 from content_farm.types import Orientation
 from content_farm.youtube.meta import (
     generate_meta_template,
+    UnverifiedNumbersError,
+    ensure_ready_for_upload,
     load_meta_template,
     save_meta_template,
+    upload_settings_from_meta,
 )
 
 
@@ -128,6 +131,73 @@ class TestGenerateMetaTemplate:
         assert meta["category_id"] == "22"
         assert meta["made_for_kids"] is False
         assert meta["default_language"] == "zh-TW"
+
+    def test_synthetic_media_follows_script_disclosure(self, tmp_path: Path) -> None:
+        video = tmp_path / "upload" / "v.mp4"
+        video.parent.mkdir(parents=True)
+        video.touch()
+
+        disclosed = generate_meta_template(_make_script(), tmp_path, video)
+        undisclosed = generate_meta_template(
+            _make_script().model_copy(update={"ai_disclosure": False}),
+            tmp_path,
+            video,
+        )
+
+        assert disclosed["contains_synthetic_media"] is True
+        assert undisclosed["contains_synthetic_media"] is False
+
+    def test_unverified_numbers_defaults_to_empty(self, tmp_path: Path) -> None:
+        video = tmp_path / "upload" / "v.mp4"
+        video.parent.mkdir(parents=True)
+        video.touch()
+
+        meta = generate_meta_template(_make_script(), tmp_path, video)
+        assert meta["unverified_numbers"] == []
+
+    def test_unverified_numbers_are_recorded(self, tmp_path: Path) -> None:
+        video = tmp_path / "upload" / "v.mp4"
+        video.parent.mkdir(parents=True)
+        video.touch()
+
+        meta = generate_meta_template(
+            _make_script(), tmp_path, video,
+            unverified_numbers=("五十九兆 ← 一克五十九兆美元",),
+        )
+        assert meta["unverified_numbers"] == ["五十九兆 ← 一克五十九兆美元"]
+
+
+class TestUploadSettingsFromMeta:
+    def test_maps_fields(self) -> None:
+        settings = upload_settings_from_meta({
+            "privacy_status": "unlisted",
+            "category_id": "27",
+            "made_for_kids": True,
+            "default_language": "en",
+            "contains_synthetic_media": False,
+        })
+        assert settings.privacy_status == "unlisted"
+        assert settings.category_id == "27"
+        assert settings.made_for_kids is True
+        assert settings.default_language == "en"
+        assert settings.contains_synthetic_media is False
+
+    def test_old_meta_without_flag_declares_synthetic(self) -> None:
+        settings = upload_settings_from_meta({})
+        assert settings.contains_synthetic_media is True
+        assert settings.privacy_status == "private"
+
+
+class TestEnsureReadyForUpload:
+    def test_passes_when_list_empty(self) -> None:
+        ensure_ready_for_upload({"unverified_numbers": []})
+
+    def test_passes_for_old_meta_without_key(self) -> None:
+        ensure_ready_for_upload({})
+
+    def test_blocks_when_numbers_remain(self) -> None:
+        with pytest.raises(UnverifiedNumbersError, match="五十九兆"):
+            ensure_ready_for_upload({"unverified_numbers": ["五十九兆 ← 一克"]})
 
 
 class TestSaveAndLoad:

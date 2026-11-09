@@ -20,6 +20,9 @@ Read `$0/upload/youtube_meta.json` and show the user:
 - Title
 - Privacy status
 - Tags
+- `contains_synthetic_media` (YouTube AI disclosure label)
+
+If `unverified_numbers` is non-empty, stop: list the entries and send the user back to verify them (see /project:prepareupload). The upload stage itself also refuses.
 
 Confirm before proceeding.
 

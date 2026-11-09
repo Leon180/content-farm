@@ -251,6 +251,28 @@ def _save_artifact(run_dir: Path, stage: str, artifact: object) -> None:
 # ------------------------------------------------------------------
 
 
+def _check_narration_numbers(script: Script, run_dir: Path) -> tuple[str, ...]:
+    """Narration numbers not backed by research.md, as meta-file labels.
+
+    Without research.md nothing can be verified, so every checkable number
+    is returned and upload stays blocked until a human clears them.
+    """
+    from content_farm.script_gen.fact_check import (
+        describe_mention, find_unverified_numbers,
+    )
+
+    research_path = run_dir / "research.md"
+    if research_path.exists():
+        research_text = research_path.read_text(encoding="utf-8")
+    else:
+        logger.warning("No research.md in %s — all narration numbers unverified", run_dir)
+        research_text = ""
+    narrations = (scene.narration for scene in script.scenes)
+    return tuple(
+        describe_mention(m) for m in find_unverified_numbers(narrations, research_text)
+    )
+
+
 async def run_stage(stage: str, run_dir: Path) -> None:
     """Load context from disk, run one stage, save artifact."""
     from content_farm.pipeline import stages
@@ -432,19 +454,37 @@ async def run_stage(stage: str, run_dir: Path) -> None:
             )
             logger.info("Thumbnail: %s", ctx.thumbnail.file_path)
 
-            meta = generate_meta_template(ctx.script, run_dir, final_path)
+            unverified = _check_narration_numbers(ctx.script, run_dir)
+            meta = generate_meta_template(
+                ctx.script, run_dir, final_path, unverified_numbers=unverified,
+            )
             meta_path = save_meta_template(meta, run_dir)
             logger.info("Meta template: %s", meta_path)
             print(f"Final video: {final_path}")
             print(f"Thumbnail: {ctx.thumbnail.file_path}")
             print(f"Meta template: {meta_path}")
+            if unverified:
+                print(f"\n⛔ {len(unverified)} narration number(s) not found in research.md:")
+                for item in unverified:
+                    print(f"   {item}")
+                print("Verify each, then delete it from unverified_numbers — upload is blocked until the list is empty.")
             print("Edit youtube_meta.json, then run /project:upload")
 
         elif stage == "youtube":
-            from content_farm.youtube.meta import load_meta_template
-            from content_farm.youtube.schemas import UploadInput, UploadSettings
+            from content_farm.youtube.meta import (
+                UnverifiedNumbersError,
+                ensure_ready_for_upload,
+                load_meta_template,
+                upload_settings_from_meta,
+            )
+            from content_farm.youtube.schemas import UploadInput
 
             meta = load_meta_template(run_dir)
+            try:
+                ensure_ready_for_upload(meta)
+            except UnverifiedNumbersError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                sys.exit(1)
 
             video_path = run_dir / meta["video_path"]
             if not video_path.exists():
@@ -463,12 +503,7 @@ async def run_stage(stage: str, run_dir: Path) -> None:
                 if sp.exists():
                     subtitle_path = str(sp)
 
-            upload_settings = UploadSettings(
-                privacy_status=meta.get("privacy_status", "private"),
-                category_id=meta.get("category_id", "22"),
-                made_for_kids=meta.get("made_for_kids", False),
-                default_language=meta.get("default_language", "zh-TW"),
-            )
+            upload_settings = upload_settings_from_meta(meta)
 
             upload_script = ctx.script.model_copy(update={
                 "video_title": meta["title"],
