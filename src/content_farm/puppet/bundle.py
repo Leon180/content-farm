@@ -6,7 +6,8 @@ Format (version 1), read by ``web/puppet.js``:
 - ``deformers``: [{id, parent, pivot, rotate: [param, deg/unit] | null, translate: [[param, axis, px/unit]]}]
 - ``layers`` in draw order: {id, texture, deformer, vertices (flat x,y canvas px), uvs (flat),
   indices (flat), keyforms: [{param, keys, offsets: [flat dx,dy | null per key]}],
-  clip, opacity: [{params, combine, keys, values}] (multiplied), switch}
+  clip, opacity: [{params, combine, keys, values}] (multiplied), switch, member_of (a limb drawn with
+  that switch option, sharing its alpha and swing)}
 - ``switches``: [{id, param, options: [[value, layer id]], fade (s per swing phase), overrides}];
   keyforms on ``@swing`` (rest 1) are driven by the renderer during a pose change; ``framing``: {name: [x0, y0, x1, y1]}
 """
@@ -45,7 +46,7 @@ def _layer(layer: PuppetLayer, texture: str) -> dict:
         "vertices": _flat(layer.mesh.vertices), "uvs": _flat(layer.mesh.uvs, 5),
         "indices": [int(i) for i in layer.mesh.triangles.ravel()],
         "keyforms": [_keyform(k) for k in layer.keyforms],
-        "clip": layer.clip, "switch": layer.switch,
+        "clip": layer.clip, "switch": layer.switch, "member_of": layer.member_of,
         "opacity": [{"params": list(r.params), "combine": r.combine, "keys": list(r.keys),
                      "values": list(r.values)} for r in layer.opacity],
     }

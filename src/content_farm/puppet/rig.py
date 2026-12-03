@@ -31,7 +31,7 @@ PARAMS: dict[str, tuple[float, float, float]] = {
 HEAD_TURN_RAD = math.radians(10)   # ParamAngleX = +-30
 HEAD_NOD_RAD = math.radians(8)    # ParamAngleY = +-30
 BREATH_PX = 4.0
-ARM_SWING_S = 0.32                 # per phase: old arm swings down, new arm swings up
+ARM_SWING_S = 0.15                 # per phase: old arm swings down, new arm swings up
 ARM_MESH_STEP = 24                 # finer mesh on arm layers so the swing bends smoothly
 
 
@@ -71,6 +71,7 @@ class PuppetLayer:
     clip: str | None = None
     opacity: tuple[OpacityRule, ...] = ()    # multiplied together
     switch: str | None = None
+    member_of: str | None = None             # drawn right after this switch option, with its swing
 
 
 @dataclass(frozen=True)
@@ -236,19 +237,46 @@ def shoulders(ctx: Context) -> tuple[tuple[float, float], ...]:
     return (centre - reach, face[3] + 90), (centre + reach, face[3] + 90)
 
 
-def arm_keyforms(doc: ArtDocument, name: str, v: np.ndarray, ctx: Context) -> list[kf.Keyform]:
-    """Swing (pose-change in-between) and, for the wave pose, the hand wave."""
-    lid = layer_id(name)
-    if lid not in {layer for _, layer in ARM_OPTIONS[1:]}:
-        return []
-    art, base = doc.get(name), doc.get(ARM_LAYERS[0])
+def split_x(ctx: Context) -> float:
     body = ctx.boxes["body"]
-    swing = poses.swing_keyform(v, art, poses.arm_swings(art, base, shoulders(ctx), (body[0] + body[2]) / 2))
-    out = [swing] if swing is not None else []
-    if lid == "arm_wave":
-        wave = poses.hand_wave(v, art, base)
-        out += [wave] if wave is not None else []
+    return (body[0] + body[2]) / 2
+
+
+SWUNG_POSES = frozenset(layer for _, layer in ARM_OPTIONS[1:])
+
+
+def _pose_layers(doc: ArtDocument, name: str, deformer: str, depth: kf.Depth | None,
+                 ctx: Context, mesher: MeshBuilder) -> list[PuppetLayer]:
+    """A swung arm pose as two layers: the torso (in the switch) and the rigid limb drawn with it."""
+    lid, base = layer_id(name), doc.get(ARM_LAYERS[0])
+    swings = poses.arm_swings(doc.get(name), base, shoulders(ctx), split_x(ctx))
+    if not swings:
+        return [_plain_layer(doc, name, deformer, depth, ctx, mesher)]
+    torso, limb = poses.split_pose(doc.get(name), base, swings)
+    out = []
+    for art, member in ((torso, None), (limb, lid)):
+        mesh = mesher(art.alpha, art.left, art.top, ARM_MESH_STEP)
+        keyforms = list(layer_keyforms(lid, deformer, depth, mesh.vertices, ctx))
+        if member:
+            keyforms.append(poses.rigid_swing_keyform(mesh.vertices, swings, split_x(ctx)))
+            wave = poses.hand_wave(mesh.vertices, art, base) if lid == "arm_wave" else None
+            keyforms += [wave] if wave is not None else []
+        out.append(PuppetLayer(id=f"{lid}_limb" if member else lid, deformer=deformer, mesh=mesh,
+                               texture=art.rgba, keyforms=tuple(keyforms), opacity=OPACITY.get(lid, ()),
+                               switch=None if member else "arm_pose", member_of=member))
     return out
+
+
+def _plain_layer(doc: ArtDocument, name: str, deformer: str, depth: kf.Depth | None,
+                 ctx: Context, mesher: MeshBuilder) -> PuppetLayer:
+    art, lid = prepared_art(doc, name), layer_id(name)
+    mesh = mesher(art.alpha, art.left, art.top, ARM_MESH_STEP if name in ARM_LAYERS else None)
+    return PuppetLayer(
+        id=lid, deformer=deformer, mesh=mesh, texture=art.rgba,
+        keyforms=layer_keyforms(lid, deformer, depth, mesh.vertices, ctx),
+        clip=layer_id(art.clip_to) if art.clip_to else None,
+        opacity=OPACITY.get(lid, ()), switch="arm_pose" if lid in {layer for _, layer in ARM_OPTIONS} else None,
+    )
 
 
 def prepared_art(doc: ArtDocument, name: str) -> ArtLayer:
@@ -262,20 +290,14 @@ def prepared_art(doc: ArtDocument, name: str) -> ArtLayer:
 def build_puppet(doc: ArtDocument, mesher: MeshBuilder = build_mesh) -> Puppet:
     """Mesh every rigged layer present in ``doc`` and attach its keyforms."""
     ctx = measure(doc)
-    switch_layers = {layer for _, layer in ARM_OPTIONS}
-    layers = []
+    layers: list[PuppetLayer] = []
     for name, (deformer, depth) in LAYERS.items():
         if name not in doc.layers:
             raise KeyError(f"PSD is missing rigged layer {name!r}")
-        art, lid = prepared_art(doc, name), layer_id(name)
-        mesh = mesher(art.alpha, art.left, art.top, ARM_MESH_STEP if name in ARM_LAYERS else None)
-        keyforms = layer_keyforms(lid, deformer, depth, mesh.vertices, ctx)
-        layers.append(PuppetLayer(
-            id=lid, deformer=deformer, mesh=mesh, texture=art.rgba,
-            keyforms=keyforms + tuple(arm_keyforms(doc, name, mesh.vertices, ctx)),
-            clip=layer_id(art.clip_to) if art.clip_to else None,
-            opacity=OPACITY.get(lid, ()), switch="arm_pose" if lid in switch_layers else None,
-        ))
+        if layer_id(name) in SWUNG_POSES:
+            layers += _pose_layers(doc, name, deformer, depth, ctx, mesher)
+        else:
+            layers.append(_plain_layer(doc, name, deformer, depth, ctx, mesher))
     return Puppet(
         width=doc.width, height=doc.height, params=dict(PARAMS), deformers=deformers(ctx),
         layers=tuple(layers), switches=(Switch("arm_pose", "ParamArmR", ARM_OPTIONS, ARM_SWING_S,

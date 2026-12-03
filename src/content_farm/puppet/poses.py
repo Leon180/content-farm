@@ -8,6 +8,11 @@ position (0) from its drawn pose (1); the renderer sweeps it during a pose
 change so the arm travels instead of popping. It is a 2D approximation: arms
 that cross the torso smear a little mid-swing, which the cross-fade hides.
 
+``split_pose`` cuts the measured arm out of a pose layer into its own "limb"
+layer (the hole in the torso is filled from the down pose), so the limb can
+swing rigidly with ``rigid_swing_keyform``: whole triangles rotate, nothing
+stretches.
+
 ``hand_wave`` rocks the open hand of the wave pose about the wrist.
 """
 
@@ -28,13 +33,15 @@ DIFF_MIN = 60                     # premultiplied colour difference that counts 
 SOLID = 128
 MIN_ARM_PIXELS = 3000
 SHOULDER_REACH = 260              # an arm blob must come this close to its shoulder, pixels
+LIMB_GROW = 6                     # pixels added around the measured arm so its outline comes along
+LIMB_REACH = 30                   # changed pixels this close to the arm (line art, fingertips) go with it
 
 
 @dataclass(frozen=True)
 class ArmSwing:
     pivot: tuple[float, float]    # shoulder, canvas pixels
     angle: float                  # radians from the down arm to the drawn arm
-    weight: np.ndarray            # (h, w) 0..1 in the pose layer's pixel grid
+    limb: np.ndarray              # (h, w) bool, the arm cut out for a rigid swing
 
 
 def aligned(layer: ArtLayer, frame: ArtLayer) -> np.ndarray:
@@ -53,11 +60,16 @@ def _premultiplied(rgba: np.ndarray) -> np.ndarray:
     return rgba[..., :3].astype(np.int32) * rgba[..., 3:4] // 255
 
 
+def changed(pose: ArtLayer, base: ArtLayer) -> np.ndarray:
+    """Pixels where ``pose`` visibly differs from ``base``."""
+    other = aligned(base, pose)
+    return np.abs(_premultiplied(pose.rgba) - _premultiplied(other)).max(axis=2) > DIFF_MIN
+
+
 def changed_masks(pose: ArtLayer, base: ArtLayer) -> tuple[np.ndarray, np.ndarray]:
     """(pose arm, base arm): changed pixels solid in the pose, and changed pixels solid in the base."""
-    other = aligned(base, pose)
-    diff = np.abs(_premultiplied(pose.rgba) - _premultiplied(other)).max(axis=2) > DIFF_MIN
-    return diff & (pose.alpha >= SOLID), diff & (other[..., 3] >= SOLID)
+    diff = changed(pose, base)
+    return diff & (pose.alpha >= SOLID), diff & (aligned(base, pose)[..., 3] >= SOLID)
 
 
 def _centroid(mask: np.ndarray, layer: ArtLayer) -> tuple[float, float]:
@@ -95,10 +107,18 @@ def _soft(mask: np.ndarray, grow: int = 3, sigma: float = 4.0) -> np.ndarray:
     return np.clip(blurred * 2.0, 0, 1)
 
 
+def _limb(mine: np.ndarray, pose: ArtLayer, changed: np.ndarray) -> np.ndarray:
+    """The arm plus its outline: anything that differs from the base close to the solid arm."""
+    grown = ndimage.binary_fill_holes(ndimage.binary_dilation(mine, iterations=LIMB_GROW))
+    near = ndimage.binary_dilation(grown, iterations=LIMB_REACH)
+    return (grown | (changed & near)) & (pose.alpha > 0)
+
+
 def arm_swings(pose: ArtLayer, base: ArtLayer, shoulders: tuple[tuple[float, float], ...],
                split_x: float) -> list[ArmSwing]:
     """One swing per body side whose arm differs from the base pose."""
     pose_arm, base_arm = changed_masks(pose, base)
+    diff = changed(pose, base)
     cols = pose.left + np.arange(pose.alpha.shape[1])
     swings = []
     for pivot in shoulders:
@@ -109,7 +129,7 @@ def arm_swings(pose: ArtLayer, base: ArtLayer, shoulders: tuple[tuple[float, flo
             continue
         delta = _angle(_centroid(mine, pose), pivot) - _angle(_centroid(theirs, pose), pivot)
         delta = (delta + math.pi) % (2 * math.pi) - math.pi
-        swings.append(ArmSwing(pivot=pivot, angle=delta, weight=_soft(mine)))
+        swings.append(ArmSwing(pivot=pivot, angle=delta, limb=_limb(mine, pose, diff & side[None, :])))
     return swings
 
 
@@ -124,21 +144,6 @@ def rotate(v: np.ndarray, pivot: tuple[float, float], angles: np.ndarray) -> np.
     rel = v - np.asarray(pivot)
     c, s = np.cos(angles), np.sin(angles)
     return np.asarray(pivot) + np.stack([rel[:, 0] * c - rel[:, 1] * s, rel[:, 0] * s + rel[:, 1] * c], axis=1)
-
-
-def swing_keyform(v: np.ndarray, layer: ArtLayer, swings: list[ArmSwing]) -> Keyform | None:
-    """``SWING_PARAM`` 0..1: 0 = arms rotated back to the down pose, 1 = as drawn (several keys
-    so the large rotation follows an arc instead of cutting through the shoulder)."""
-    if not swings:
-        return None
-    offsets = []
-    for key in SWING_KEYS:
-        moved = v.copy()
-        for swing in swings:
-            w = sample(swing.weight, layer, v)
-            moved = moved + rotate(v, swing.pivot, -swing.angle * (1 - key) * w) - v
-        offsets.append(None if key == 1.0 else moved - v)
-    return Keyform(SWING_PARAM, SWING_KEYS, tuple(offsets))
 
 
 def _skin(rgba: np.ndarray) -> np.ndarray:
@@ -170,3 +175,43 @@ def hand_wave(v: np.ndarray, layer: ArtLayer, base: ArtLayer, degrees: float = 1
     angle = math.radians(degrees) * w
     left, right = rotate(v, wrist, -angle) - v, rotate(v, wrist, angle) - v
     return Keyform("ParamHandWave", (-1.0, 0.0, 1.0), (left, None, right))
+
+
+def _crop(name: str, rgba: np.ndarray, left: int, top: int) -> ArtLayer:
+    ys, xs = np.nonzero(rgba[..., 3])
+    if len(xs) == 0:
+        return ArtLayer(name, left, top, rgba[:1, :1] * 0, None)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    return ArtLayer(name, left + int(x0), top + int(y0), rgba[y0:y1, x0:x1].copy(), None)
+
+
+def split_pose(pose: ArtLayer, base: ArtLayer, swings: list[ArmSwing]) -> tuple[ArtLayer, ArtLayer]:
+    """(torso, limb): the limb is the swung arms cut out of ``pose``; the torso is ``pose`` with
+    that hole filled from ``base`` (what shows behind the arm once it swings away)."""
+    limb = np.zeros(pose.alpha.shape, dtype=bool)
+    for swing in swings:
+        limb |= swing.limb
+    torso = np.where(limb[..., None], aligned(base, pose), pose.rgba)
+    cut = np.where(limb[..., None], pose.rgba, 0).astype(np.uint8)
+    return (ArtLayer(pose.name, pose.left, pose.top, torso.astype(np.uint8), pose.clip_to),
+            _crop(f"{pose.name}_limb", cut, pose.left, pose.top))
+
+
+def rigid_swing_keyform(v: np.ndarray, swings: list[ArmSwing], split_x: float) -> Keyform | None:
+    """``SWING_PARAM`` for a limb layer: every vertex turns with its side's arm, no blending."""
+    if not swings:
+        return None
+    side = v[:, 0] < split_x
+    angles = np.zeros(len(v))
+    pivots = np.zeros_like(v)
+    for swing in swings:
+        mine = side if swing.pivot[0] < split_x else ~side
+        angles[mine], pivots[mine] = swing.angle, swing.pivot
+    offsets = []
+    for key in SWING_KEYS:
+        a = -angles * (1 - key)
+        rel = v - pivots
+        c, s = np.cos(a), np.sin(a)
+        moved = pivots + np.stack([rel[:, 0] * c - rel[:, 1] * s, rel[:, 0] * s + rel[:, 1] * c], axis=1)
+        offsets.append(None if key == 1.0 else moved - v)
+    return Keyform(SWING_PARAM, SWING_KEYS, tuple(offsets))

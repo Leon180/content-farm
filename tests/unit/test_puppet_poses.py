@@ -5,9 +5,10 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import pytest
 
 from content_farm.puppet.behavior import hand_wave_track
-from content_farm.puppet.poses import SWING_PARAM, arm_swings, hand_wave, swing_keyform
+from content_farm.puppet.poses import SWING_PARAM, arm_swings, hand_wave, rigid_swing_keyform, split_pose
 from content_farm.puppet.psd_layers import ArtLayer
 
 PIVOT = (150.0, 300.0)
@@ -40,27 +41,42 @@ def _layer(rgba: np.ndarray, name: str) -> ArtLayer:
     return ArtLayer(name, 0, 0, rgba, None)
 
 
-def test_arm_swing_measures_the_angle_from_the_down_arm():
+def _swung():
     base = _layer(_arm(_canvas(), math.pi / 2), "down")
     pose = _layer(_arm(_canvas(), math.pi / 2 + math.radians(40)), "pose")   # swung towards -x
-    swings = arm_swings(pose, base, (PIVOT, (450.0, 300.0)), split_x=300)
+    return base, pose, arm_swings(pose, base, (PIVOT, (450.0, 300.0)), split_x=300)
+
+
+def test_arm_swing_measures_the_angle_from_the_down_arm():
+    _, _, swings = _swung()
     assert len(swings) == 1
-    assert math.degrees(swings[0].angle) == np.clip(math.degrees(swings[0].angle), 30, 50)
-    assert swings[0].weight.max() == 1.0 and swings[0].weight[450, 315] == 0.0   # torso stays put
+    assert 30 <= math.degrees(swings[0].angle) <= 50
+    assert swings[0].limb.any() and not swings[0].limb[450, 315]               # torso is not limb
 
 
-def test_swing_keyform_rotates_the_arm_back_down_at_zero():
-    base = _layer(_arm(_canvas(), math.pi / 2), "down")
-    pose = _layer(_arm(_canvas(), math.pi / 2 + math.radians(40)), "pose")
-    swings = arm_swings(pose, base, (PIVOT,), split_x=300)
-    hand_tip = np.array([[PIVOT[0] + 230 * math.cos(math.pi / 2 + math.radians(40)),
-                          PIVOT[1] + 230 * math.sin(math.pi / 2 + math.radians(40))]])
-    form = swing_keyform(hand_tip, pose, swings)
+def test_split_pose_cuts_the_limb_and_fills_the_torso_from_the_base():
+    base, pose, swings = _swung()
+    torso, limb = split_pose(pose, base, swings)
+    tip = (int(PIVOT[1] + 200 * math.sin(math.pi / 2 + math.radians(40))),
+           int(PIVOT[0] + 200 * math.cos(math.pi / 2 + math.radians(40))))
+    assert torso.rgba[tip][3] == 0                                           # base is empty there
+    assert limb.rgba[tip[0] - limb.top, tip[1] - limb.left][3] == 255
+    np.testing.assert_array_equal(torso.rgba[400:500, 305:325], pose.rgba[400:500, 305:325])
+
+
+def test_rigid_swing_turns_the_limb_back_down_without_stretching():
+    _, _, swings = _swung()
+    angle = math.pi / 2 + math.radians(40)
+    v = np.array([[PIVOT[0] + r * math.cos(angle), PIVOT[1] + r * math.sin(angle)] for r in (60, 230)])
+    form = rigid_swing_keyform(v, swings, split_x=300)
     assert form is not None and form.param == SWING_PARAM
-    np.testing.assert_allclose(form.at(1.0, 1), 0.0)
-    down = hand_tip + form.at(0.0, 1)
-    assert abs(down[0, 0] - PIVOT[0]) < 15                 # back under the shoulder
-    assert swing_keyform(hand_tip, pose, []) is None
+    np.testing.assert_allclose(form.at(1.0, 2), 0.0)
+    down = v + form.at(0.0, 2)
+    assert np.abs(down[:, 0] - PIVOT[0]).max() < 50                          # back under the shoulder
+    for key in (0.0, 0.5):                                                   # rigid: lengths kept
+        moved = v + form.at(key, 2)
+        assert np.linalg.norm(moved[1] - moved[0]) == pytest.approx(170.0)
+    assert rigid_swing_keyform(v, [], split_x=300) is None
 
 
 def test_no_swing_when_the_pose_matches_the_base():

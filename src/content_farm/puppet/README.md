@@ -67,10 +67,12 @@ Keyforms in this MVP:
 - **Arms**: `ParamArmR` picks a pose layer (0 down, .25 palms, .5 chin,
   .75 point, 1 wave); `ParamArmL` (cheer) and `ParamMug` are overrides drawn
   on top. A pose change is an in-between, not a pop: the old arm swings down to
-  the down pose and fades, then the new arm swings up from it (0.32 s each).
+  the down pose and fades, then the new arm swings up from it (0.15 s each).
   `poses.py` measures each swing from where a pose layer differs from
-  `arm_down` (the arm), the shoulder and the angle between the arms, and bakes
-  it as a `@swing` keyform the renderer sweeps.
+  `arm_down` (the arm), the shoulder and the angle between the arms. The arm is
+  cut out into its own `<pose>_limb` layer (the hole in the torso is filled
+  from `arm_down`) and turns rigidly with a `@swing` keyform, so nothing
+  stretches; the limb is drawn with its pose (`member_of`) and shares its fade.
 - **Hand wave**: `ParamHandWave` -1..1 rocks the open hand of the wave pose
   about the wrist; `behavior.hand_wave_track` drives it at 2.2 Hz while the
   wave pose is up.
@@ -84,9 +86,11 @@ ranges) and constants at the top of `behavior.py` / `physics.py`. Rebuild with
 ## Known limits
 
 - Big head turns show the flat 2D art (hair_back fill, cheek edge); kept at 10 deg.
-- Swings are 2D rotations of flat art: arms crossing the torso smear a little
-  mid-swing (the cross-fade hides most of it). Only the wave pose moves its hand;
-  `arm_pet` is not rigged.
+- Swings rotate the drawn arm as one piece about the shoulder, so the elbow does
+  not bend mid-swing and small swings (palms) are close to a fade. Drawn
+  in-between poses (`output/puppet_mvp/inbetween/make_jobs.py`, not generated
+  yet) would give a real arc. Only the wave pose moves its hand; `arm_pet` is
+  not rigged.
 - The cheer pose art is cut at the left of its layer, visible with body lean.
 - Not in this MVP: LLM brain with emotion tags, cat detection, OBS output. The
   page already follows the presenter frame protocol (`window.renderFrame`), so

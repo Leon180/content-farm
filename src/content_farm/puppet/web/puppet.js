@@ -260,7 +260,9 @@ function draw(state, t, params) {
   const value = makeReader(state.puppet, params);
   const plans = planSwitches(state, value, t);
   const swing = {};
-  for (const plan of Object.values(plans)) for (const [id, , s] of plan) swing[id] = s;
+  for (const plan of Object.values(plans)) {
+    for (const [id, , s] of plan) for (const l of [state.byId[id], ...(state.members[id] || [])]) swing[l.id] = s;
+  }
   for (const layer of state.layers) {
     deform(state, layer, layer.id in swing ? (n) => (n === SWING ? swing[layer.id] : value(n)) : value);
   }
@@ -276,10 +278,11 @@ function draw(state, t, params) {
       if (doneSwitches.has(layer.switch)) continue;
       doneSwitches.add(layer.switch);
       for (const [id, w] of plans[layer.switch]) {
-        drawLayer(state, state.byId[id], w * opacity(state.byId[id].opacity, value));
+        for (const l of [state.byId[id], ...(state.members[id] || [])]) drawLayer(state, l, w * opacity(l.opacity, value));
       }
       continue;
     }
+    if (layer.member_of) continue;   // drawn with its switch option above
     drawLayer(state, layer, opacity(layer.opacity, value));
   }
 }
@@ -298,6 +301,7 @@ async function load() {
   return {
     puppet, prog, layers, view: fitView(rect, W / H), switchState: {},
     byId: Object.fromEntries(layers.map((l) => [l.id, l])),
+    members: layers.reduce((acc, l) => (l.member_of ? { ...acc, [l.member_of]: [...(acc[l.member_of] || []), l] } : acc), {}),
     deformers: Object.fromEntries(puppet.deformers.map((d) => [d.id, d])),
     switches: Object.fromEntries(puppet.switches.map((s) => [s.id, s])),
     u: {
