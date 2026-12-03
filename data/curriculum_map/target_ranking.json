@@ -1,0 +1,815 @@
+{
+  "source": {
+    "dataset": "勞動部 114年職類別薪資調查 表3",
+    "url": "https://statdb.mol.gov.tw/html/s3/svy14/1435003.ods",
+    "reference_period": "受僱人數與經常性薪資為114年7月；全年薪資所得為113年"
+  },
+  "metric": "payroll_wan = Σ(headcount × annual_income_wan × strategic_multiplier × subject_weight)",
+  "strategic_bonus": "五大信賴產業職類 ×1.35",
+  "occupations_parsed": 204,
+  "occupations_mapped": 204,
+  "unmapped_sample": [],
+  "total_payroll_wan": 620345607.7,
+  "ranking": [
+    {
+      "subject": "公民/經濟",
+      "payroll_wan": 87559739.4,
+      "payroll_share": 0.1411,
+      "weighted_headcount": 1160306,
+      "avg_annual_income_wan": 74.2,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 6.7,
+      "top_occupations": [
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.18623851330590396,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 8139831.253823075
+        },
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.12256647054442538,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 7418810.844420941
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.18103206277268574,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 4890718.398107687
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.1815501025387172,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 4177577.9695530725
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.1678714859437751,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 3792213.6443373496
+        },
+        {
+          "name": "會計助理、簿記、出納",
+          "weight": 0.2233722076215506,
+          "headcount": 296828,
+          "annual_income_wan": 50.3,
+          "strategic_industry": null,
+          "contribution_wan": 3335047.219887648
+        }
+      ]
+    },
+    {
+      "subject": "生活科技",
+      "payroll_wan": 81082590.5,
+      "payroll_share": 0.1307,
+      "weighted_headcount": 1118616,
+      "avg_annual_income_wan": 71.0,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 8.1,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.1942801817233932,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 11759561.261928951
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.10821334613312744,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 4729625.260100707
+        },
+        {
+          "name": "組裝(現場)人員",
+          "weight": 0.19407081457224723,
+          "headcount": 477943,
+          "annual_income_wan": 49.2,
+          "strategic_industry": null,
+          "contribution_wan": 4563535.536591895
+        },
+        {
+          "name": "生產機械設備操作人員、剪裁或裁縫人員",
+          "weight": 0.19175569210371995,
+          "headcount": 385502,
+          "annual_income_wan": 51.6,
+          "strategic_industry": null,
+          "contribution_wan": 3814385.6653762017
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.13132199015437554,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 3584790.2552140695
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.11952937396421687,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 3229176.640908784
+        }
+      ]
+    },
+    {
+      "subject": "數學",
+      "payroll_wan": 76666672.0,
+      "payroll_share": 0.1236,
+      "weighted_headcount": 950864,
+      "avg_annual_income_wan": 76.4,
+      "strategic_occupations": [
+        "人工智慧",
+        "半導體"
+      ],
+      "strategic_share_pct": 20.2,
+      "top_occupations": [
+        {
+          "name": "資訊及通訊專業人員(含系統分析、程式設計、資料庫及網路專業人員)",
+          "weight": 0.35,
+          "headcount": 159804,
+          "annual_income_wan": 121.3,
+          "strategic_industry": "人工智慧",
+          "contribution_wan": 9159046.407
+        },
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.10490802115141135,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 6349964.7295687795
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.11464041665416685,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 5010529.937490135
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.136211346365244,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 3718258.5073962626
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.12867977813102444,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 3476381.7454814482
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.12055220883534139,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 2723272.0829879525
+        }
+      ]
+    },
+    {
+      "subject": "物理",
+      "payroll_wan": 68727178.0,
+      "payroll_share": 0.1108,
+      "weighted_headcount": 896948,
+      "avg_annual_income_wan": 74.1,
+      "strategic_occupations": [
+        "半導體",
+        "軍工"
+      ],
+      "strategic_share_pct": 12.6,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.14131972890444627,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 8553924.516794518
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.18938010801510302,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 5169644.207690293
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.09388943370414102,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 4103577.3605721183
+        },
+        {
+          "name": "組裝(現場)人員",
+          "weight": 0.14776094965206715,
+          "headcount": 477943,
+          "annual_income_wan": 49.2,
+          "strategic_industry": null,
+          "contribution_wan": 3474568.5287302504
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.11084081748108338,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 2550514.4351955308
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.08307234416748402,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 2244262.3465214595
+        }
+      ]
+    },
+    {
+      "subject": "資訊/程式",
+      "payroll_wan": 61671547.5,
+      "payroll_share": 0.0994,
+      "weighted_headcount": 729213,
+      "avg_annual_income_wan": 78.1,
+      "strategic_occupations": [
+        "人工智慧",
+        "半導體"
+      ],
+      "strategic_share_pct": 29.5,
+      "top_occupations": [
+        {
+          "name": "資訊及通訊專業人員(含系統分析、程式設計、資料庫及網路專業人員)",
+          "weight": 0.5,
+          "headcount": 159804,
+          "annual_income_wan": 121.3,
+          "strategic_industry": "人工智慧",
+          "contribution_wan": 13084352.01
+        },
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.059581440381321224,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3606397.688240113
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.07952022386720613,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 3475549.670449246
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.11697175357262343,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 3193061.587396836
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.09657388304528697,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 2609016.653471776
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.09634538152610442,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 2176440.3188433736
+        }
+      ]
+    },
+    {
+      "subject": "國文",
+      "payroll_wan": 56039203.1,
+      "payroll_share": 0.0903,
+      "weighted_headcount": 765499,
+      "avg_annual_income_wan": 71.8,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 7.4,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.07231697326282864,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 4377265.194101438
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.09882381395230973,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 4319241.7892089505
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.11097676463624984,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 2998121.4170358838
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.11566265060240964,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 2612817.0563855423
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.08168044735458586,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 2229689.569690771
+        },
+        {
+          "name": "會計助理、簿記、出納",
+          "weight": 0.14667378449408675,
+          "headcount": 296828,
+          "annual_income_wan": 50.3,
+          "strategic_industry": null,
+          "contribution_wan": 2189905.371021682
+        }
+      ]
+    },
+    {
+      "subject": "生物",
+      "payroll_wan": 39600695.5,
+      "payroll_share": 0.0638,
+      "weighted_headcount": 513848,
+      "avg_annual_income_wan": 75.9,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 6.1,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.05872495717583972,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3554555.721471661
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.07403815677747792,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 3235947.7737178793
+        },
+        {
+          "name": "醫師",
+          "weight": 0.21596752925663426,
+          "headcount": 56063,
+          "annual_income_wan": 249.7,
+          "strategic_industry": null,
+          "contribution_wan": 3023314.5619008574
+        },
+        {
+          "name": "護理人員",
+          "weight": 0.21086700955180016,
+          "headcount": 175401,
+          "annual_income_wan": 77.5,
+          "strategic_industry": null,
+          "contribution_wan": 2866437.0365356356
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.060002828654267745,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 1380701.4790502796
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.0507220888152332,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 1370295.676686847
+        }
+      ]
+    },
+    {
+      "subject": "健康/體育",
+      "payroll_wan": 33081362.7,
+      "payroll_share": 0.0533,
+      "weighted_headcount": 460606,
+      "avg_annual_income_wan": 70.5,
+      "strategic_occupations": [
+        "半導體",
+        "安控"
+      ],
+      "strategic_share_pct": 7.0,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.0537275638638564,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3252069.1153705213
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.05931918238085487,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 2592633.1032390534
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.06206827309236947,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 1402121.097445783
+        },
+        {
+          "name": "生產機械設備操作人員、剪裁或裁縫人員",
+          "weight": 0.06926391473955279,
+          "headcount": 385502,
+          "annual_income_wan": 51.6,
+          "strategic_industry": null,
+          "contribution_wan": 1377791.0872522374
+        },
+        {
+          "name": "組裝(現場)人員",
+          "weight": 0.05296766270978307,
+          "headcount": 477943,
+          "annual_income_wan": 49.2,
+          "strategic_industry": null,
+          "contribution_wan": 1245523.7620302911
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.05142493458737006,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 1183318.9340782124
+        }
+      ]
+    },
+    {
+      "subject": "地理",
+      "payroll_wan": 31186855.1,
+      "payroll_share": 0.0503,
+      "weighted_headcount": 428653,
+      "avg_annual_income_wan": 71.5,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 6.6,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.050867654725553,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3078962.026334997
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.08283728481076875,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 2237912.0398248043
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.05002644988506086,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 2186480.406570789
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.06923694779116465,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 1564061.321253012
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.0576621172477194,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 1326840.2899441342
+        },
+        {
+          "name": "勞力工(含理貨員、行李搬運工)",
+          "weight": 0.09485332522648761,
+          "headcount": 254518,
+          "annual_income_wan": 45.6,
+          "strategic_industry": null,
+          "contribution_wan": 1100869.66552778
+        }
+      ]
+    },
+    {
+      "subject": "化學",
+      "payroll_wan": 29653956.2,
+      "payroll_share": 0.0478,
+      "weighted_headcount": 405385,
+      "avg_annual_income_wan": 71.4,
+      "strategic_occupations": [
+        "半導體",
+        "軍工"
+      ],
+      "strategic_share_pct": 9.1,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.05198480673270277,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3146581.982989499
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.039100066651101696,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 1708926.5743355432
+        },
+        {
+          "name": "組裝(現場)人員",
+          "weight": 0.0624887433483422,
+          "headcount": 477943,
+          "annual_income_wan": 49.2,
+          "strategic_industry": null,
+          "contribution_wan": 1469410.0271371265
+        },
+        {
+          "name": "生產機械設備操作人員、剪裁或裁縫人員",
+          "weight": 0.06800438540577754,
+          "headcount": 385502,
+          "annual_income_wan": 51.6,
+          "strategic_industry": null,
+          "contribution_wan": 1352736.6516672194
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.047736940209339,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 1303109.3868970987
+        },
+        {
+          "name": "醫師",
+          "weight": 0.08733586066699629,
+          "headcount": 56063,
+          "annual_income_wan": 249.7,
+          "strategic_industry": null,
+          "contribution_wan": 1222608.696036481
+        }
+      ]
+    },
+    {
+      "subject": "藝術/設計",
+      "payroll_wan": 26467026.7,
+      "payroll_share": 0.0427,
+      "weighted_headcount": 343426,
+      "avg_annual_income_wan": 74.6,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 12.3,
+      "top_occupations": [
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.05585760035748866,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 3380997.8327251067
+        },
+        {
+          "name": "電機、電子工程師",
+          "weight": 0.07504659943602733,
+          "headcount": 143816,
+          "annual_income_wan": 140.6,
+          "strategic_industry": "半導體",
+          "contribution_wan": 2048600.6801219706
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.044170693154687767,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 1930545.8482316965
+        },
+        {
+          "name": "組裝(現場)人員",
+          "weight": 0.07243553008595989,
+          "headcount": 477943,
+          "annual_income_wan": 49.2,
+          "strategic_industry": null,
+          "contribution_wan": 1703306.6841489973
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.04391485750654126,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 1010507.5055865921
+        },
+        {
+          "name": "生產機械設備操作人員、剪裁或裁縫人員",
+          "weight": 0.049284821906631665,
+          "headcount": 385502,
+          "annual_income_wan": 51.6,
+          "strategic_industry": null,
+          "contribution_wan": 980368.9065959565
+        }
+      ]
+    },
+    {
+      "subject": "英文",
+      "payroll_wan": 16634851.5,
+      "payroll_share": 0.0268,
+      "weighted_headcount": 201138,
+      "avg_annual_income_wan": 76.5,
+      "strategic_occupations": [
+        "人工智慧",
+        "半導體"
+      ],
+      "strategic_share_pct": 29.0,
+      "top_occupations": [
+        {
+          "name": "資訊及通訊專業人員(含系統分析、程式設計、資料庫及網路專業人員)",
+          "weight": 0.15,
+          "headcount": 159804,
+          "annual_income_wan": 121.3,
+          "strategic_industry": "人工智慧",
+          "contribution_wan": 3925305.6029999997
+        },
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.016980710508676545,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 1027823.341148432
+        },
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.02242081944147607,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 979935.2646586308
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.02173030743734569,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 587060.7269929313
+        },
+        {
+          "name": "商店銷售及展售人員(含門市店長)",
+          "weight": 0.0338687471317118,
+          "headcount": 290881,
+          "annual_income_wan": 52.9,
+          "strategic_industry": null,
+          "contribution_wan": 521158.89932078944
+        },
+        {
+          "name": "生產機械設備操作人員、剪裁或裁縫人員",
+          "weight": 0.025929986486831032,
+          "headcount": 385502,
+          "annual_income_wan": 51.6,
+          "strategic_industry": null,
+          "contribution_wan": 515796.78117335093
+        }
+      ]
+    },
+    {
+      "subject": "歷史",
+      "payroll_wan": 11973929.4,
+      "payroll_share": 0.0193,
+      "weighted_headcount": 153567,
+      "avg_annual_income_wan": 76.7,
+      "strategic_occupations": [
+        "半導體"
+      ],
+      "strategic_share_pct": 6.1,
+      "top_occupations": [
+        {
+          "name": "中階主管(經理)",
+          "weight": 0.029598884092485712,
+          "headcount": 268963,
+          "annual_income_wan": 162.5,
+          "strategic_industry": null,
+          "contribution_wan": 1293663.2576021757
+        },
+        {
+          "name": "監督人員(含現場及辦公室主任、科/股長)",
+          "weight": 0.016883890668056904,
+          "headcount": 617012,
+          "annual_income_wan": 98.1,
+          "strategic_industry": null,
+          "contribution_wan": 1021962.9449050422
+        },
+        {
+          "name": "高階主管(總經理及總執行長)",
+          "weight": 0.03459444169436392,
+          "headcount": 83221,
+          "annual_income_wan": 276.5,
+          "strategic_industry": null,
+          "contribution_wan": 796039.0849162014
+        },
+        {
+          "name": "工商業銷售代表(含業務員)",
+          "weight": 0.021474955186525514,
+          "headcount": 350854,
+          "annual_income_wan": 77.0,
+          "strategic_industry": null,
+          "contribution_wan": 580162.1923800182
+        },
+        {
+          "name": "辦公室綜合事務人員(含資料登錄、一般事務秘書)",
+          "weight": 0.019879518072289163,
+          "headcount": 415257,
+          "annual_income_wan": 54.4,
+          "strategic_industry": null,
+          "contribution_wan": 449077.93156626524
+        },
+        {
+          "name": "護理人員",
+          "weight": 0.031779328924810196,
+          "headcount": 175401,
+          "annual_income_wan": 77.5,
+          "strategic_industry": null,
+          "contribution_wan": 431994.77063739905
+        }
+      ]
+    }
+  ],
+  "weight_source": "O*NET 優先（203 職類）＋手寫回退（1 職類）"
+}

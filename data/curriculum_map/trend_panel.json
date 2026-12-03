@@ -1,0 +1,427 @@
+{
+  "source": "勞動部 職類別薪資調查 表3，109–114 年",
+  "years": [
+    111,
+    112,
+    113,
+    114
+  ],
+  "span_years": 3,
+  "caveat": "職類分類在期間內有微調，逐年人數以同名職類比對；學科層級的加權總量對分類微調不敏感，但個別職類的年序不宜單獨引用。",
+  "subjects": [
+    {
+      "subject": "生物",
+      "headcount_first": 413948,
+      "headcount_last": 513848,
+      "headcount_cagr_pct": 7.47,
+      "income_first_wan": 74.3,
+      "income_last_wan": 75.9,
+      "income_cagr_pct": 0.69,
+      "by_year": {
+        "111": {
+          "headcount": 413948,
+          "avg_income_wan": 74.3
+        },
+        "112": {
+          "headcount": 461405,
+          "avg_income_wan": 74.2
+        },
+        "113": {
+          "headcount": 488736,
+          "avg_income_wan": 74.2
+        },
+        "114": {
+          "headcount": 513848,
+          "avg_income_wan": 75.9
+        }
+      }
+    },
+    {
+      "subject": "化學",
+      "headcount_first": 328368,
+      "headcount_last": 405385,
+      "headcount_cagr_pct": 7.28,
+      "income_first_wan": 70.0,
+      "income_last_wan": 71.4,
+      "income_cagr_pct": 0.67,
+      "by_year": {
+        "111": {
+          "headcount": 328368,
+          "avg_income_wan": 70.0
+        },
+        "112": {
+          "headcount": 375118,
+          "avg_income_wan": 69.5
+        },
+        "113": {
+          "headcount": 388614,
+          "avg_income_wan": 69.8
+        },
+        "114": {
+          "headcount": 405385,
+          "avg_income_wan": 71.4
+        }
+      }
+    },
+    {
+      "subject": "歷史",
+      "headcount_first": 124917,
+      "headcount_last": 153567,
+      "headcount_cagr_pct": 7.13,
+      "income_first_wan": 74.7,
+      "income_last_wan": 76.7,
+      "income_cagr_pct": 0.9,
+      "by_year": {
+        "111": {
+          "headcount": 124917,
+          "avg_income_wan": 74.7
+        },
+        "112": {
+          "headcount": 139568,
+          "avg_income_wan": 75.1
+        },
+        "113": {
+          "headcount": 146183,
+          "avg_income_wan": 74.9
+        },
+        "114": {
+          "headcount": 153567,
+          "avg_income_wan": 76.7
+        }
+      }
+    },
+    {
+      "subject": "資訊/程式",
+      "headcount_first": 602723,
+      "headcount_last": 729213,
+      "headcount_cagr_pct": 6.56,
+      "income_first_wan": 74.7,
+      "income_last_wan": 78.1,
+      "income_cagr_pct": 1.51,
+      "by_year": {
+        "111": {
+          "headcount": 602723,
+          "avg_income_wan": 74.7
+        },
+        "112": {
+          "headcount": 670981,
+          "avg_income_wan": 76.2
+        },
+        "113": {
+          "headcount": 691371,
+          "avg_income_wan": 76.4
+        },
+        "114": {
+          "headcount": 729213,
+          "avg_income_wan": 78.1
+        }
+      }
+    },
+    {
+      "subject": "地理",
+      "headcount_first": 365320,
+      "headcount_last": 428653,
+      "headcount_cagr_pct": 5.47,
+      "income_first_wan": 68.4,
+      "income_last_wan": 71.5,
+      "income_cagr_pct": 1.51,
+      "by_year": {
+        "111": {
+          "headcount": 365320,
+          "avg_income_wan": 68.4
+        },
+        "112": {
+          "headcount": 397263,
+          "avg_income_wan": 69.2
+        },
+        "113": {
+          "headcount": 408401,
+          "avg_income_wan": 69.7
+        },
+        "114": {
+          "headcount": 428653,
+          "avg_income_wan": 71.5
+        }
+      }
+    },
+    {
+      "subject": "藝術/設計",
+      "headcount_first": 304453,
+      "headcount_last": 343426,
+      "headcount_cagr_pct": 4.1,
+      "income_first_wan": 71.4,
+      "income_last_wan": 74.6,
+      "income_cagr_pct": 1.48,
+      "by_year": {
+        "111": {
+          "headcount": 304453,
+          "avg_income_wan": 71.4
+        },
+        "112": {
+          "headcount": 324496,
+          "avg_income_wan": 72.4
+        },
+        "113": {
+          "headcount": 326707,
+          "avg_income_wan": 73.1
+        },
+        "114": {
+          "headcount": 343426,
+          "avg_income_wan": 74.6
+        }
+      }
+    },
+    {
+      "subject": "英文",
+      "headcount_first": 185602,
+      "headcount_last": 201138,
+      "headcount_cagr_pct": 2.72,
+      "income_first_wan": 69.6,
+      "income_last_wan": 76.5,
+      "income_cagr_pct": 3.17,
+      "by_year": {
+        "111": {
+          "headcount": 185602,
+          "avg_income_wan": 69.6
+        },
+        "112": {
+          "headcount": 214815,
+          "avg_income_wan": 70.1
+        },
+        "113": {
+          "headcount": 187360,
+          "avg_income_wan": 75.2
+        },
+        "114": {
+          "headcount": 201138,
+          "avg_income_wan": 76.5
+        }
+      }
+    },
+    {
+      "subject": "物理",
+      "headcount_first": 856384,
+      "headcount_last": 896948,
+      "headcount_cagr_pct": 1.55,
+      "income_first_wan": 69.6,
+      "income_last_wan": 74.1,
+      "income_cagr_pct": 2.12,
+      "by_year": {
+        "111": {
+          "headcount": 856384,
+          "avg_income_wan": 69.6
+        },
+        "112": {
+          "headcount": 833750,
+          "avg_income_wan": 72.2
+        },
+        "113": {
+          "headcount": 856726,
+          "avg_income_wan": 72.5
+        },
+        "114": {
+          "headcount": 896948,
+          "avg_income_wan": 74.1
+        }
+      }
+    },
+    {
+      "subject": "公民/經濟",
+      "headcount_first": 1135754,
+      "headcount_last": 1160306,
+      "headcount_cagr_pct": 0.72,
+      "income_first_wan": 69.3,
+      "income_last_wan": 74.2,
+      "income_cagr_pct": 2.29,
+      "by_year": {
+        "111": {
+          "headcount": 1135754,
+          "avg_income_wan": 69.3
+        },
+        "112": {
+          "headcount": 1220646,
+          "avg_income_wan": 69.3
+        },
+        "113": {
+          "headcount": 1210596,
+          "avg_income_wan": 70.6
+        },
+        "114": {
+          "headcount": 1160306,
+          "avg_income_wan": 74.2
+        }
+      }
+    },
+    {
+      "subject": "健康/體育",
+      "headcount_first": 462853,
+      "headcount_last": 460606,
+      "headcount_cagr_pct": -0.16,
+      "income_first_wan": 63.0,
+      "income_last_wan": 70.5,
+      "income_cagr_pct": 3.8,
+      "by_year": {
+        "111": {
+          "headcount": 462853,
+          "avg_income_wan": 63.0
+        },
+        "112": {
+          "headcount": 478976,
+          "avg_income_wan": 65.8
+        },
+        "113": {
+          "headcount": 436127,
+          "avg_income_wan": 69.0
+        },
+        "114": {
+          "headcount": 460606,
+          "avg_income_wan": 70.5
+        }
+      }
+    },
+    {
+      "subject": "生活科技",
+      "headcount_first": 1136952,
+      "headcount_last": 1118616,
+      "headcount_cagr_pct": -0.54,
+      "income_first_wan": 65.3,
+      "income_last_wan": 71.0,
+      "income_cagr_pct": 2.8,
+      "by_year": {
+        "111": {
+          "headcount": 1136952,
+          "avg_income_wan": 65.3
+        },
+        "112": {
+          "headcount": 1034345,
+          "avg_income_wan": 69.2
+        },
+        "113": {
+          "headcount": 1063107,
+          "avg_income_wan": 69.5
+        },
+        "114": {
+          "headcount": 1118616,
+          "avg_income_wan": 71.0
+        }
+      }
+    },
+    {
+      "subject": "數學",
+      "headcount_first": 1003714,
+      "headcount_last": 950864,
+      "headcount_cagr_pct": -1.79,
+      "income_first_wan": 70.1,
+      "income_last_wan": 76.4,
+      "income_cagr_pct": 2.89,
+      "by_year": {
+        "111": {
+          "headcount": 1003714,
+          "avg_income_wan": 70.1
+        },
+        "112": {
+          "headcount": 953878,
+          "avg_income_wan": 72.7
+        },
+        "113": {
+          "headcount": 985638,
+          "avg_income_wan": 72.9
+        },
+        "114": {
+          "headcount": 950864,
+          "avg_income_wan": 76.4
+        }
+      }
+    },
+    {
+      "subject": "國文",
+      "headcount_first": 849328,
+      "headcount_last": 765499,
+      "headcount_cagr_pct": -3.4,
+      "income_first_wan": 63.8,
+      "income_last_wan": 71.8,
+      "income_cagr_pct": 3.99,
+      "by_year": {
+        "111": {
+          "headcount": 849328,
+          "avg_income_wan": 63.8
+        },
+        "112": {
+          "headcount": 900307,
+          "avg_income_wan": 65.1
+        },
+        "113": {
+          "headcount": 849806,
+          "avg_income_wan": 67.4
+        },
+        "114": {
+          "headcount": 765499,
+          "avg_income_wan": 71.8
+        }
+      }
+    }
+  ],
+  "strategic_industries": [
+    {
+      "industry": "人工智慧",
+      "headcount_first": 132210,
+      "headcount_last": 160707,
+      "cagr_pct": 6.72,
+      "by_year": {
+        "111": 132210,
+        "112": 154906,
+        "113": 156880,
+        "114": 160707
+      }
+    },
+    {
+      "industry": "安控",
+      "headcount_first": 107989,
+      "headcount_last": 118267,
+      "cagr_pct": 3.08,
+      "by_year": {
+        "111": 107989,
+        "112": 115918,
+        "113": 117434,
+        "114": 118267
+      }
+    },
+    {
+      "industry": "半導體",
+      "headcount_first": 160251,
+      "headcount_last": 171658,
+      "cagr_pct": 2.32,
+      "by_year": {
+        "111": 160251,
+        "112": 165446,
+        "113": 165252,
+        "114": 171658
+      }
+    },
+    {
+      "industry": "軍工",
+      "headcount_first": 53588,
+      "headcount_last": 55734,
+      "cagr_pct": 1.32,
+      "by_year": {
+        "111": 53588,
+        "112": 57372,
+        "113": 55335,
+        "114": 55734
+      }
+    },
+    {
+      "industry": "次世代通訊",
+      "headcount_first": 18749,
+      "headcount_last": 15811,
+      "cagr_pct": -5.52,
+      "by_year": {
+        "111": 18749,
+        "112": 16718,
+        "113": 15849,
+        "114": 15811
+      }
+    }
+  ],
+  "weight_source": "O*NET 優先（203 職類）＋手寫回退（15 職類）"
+}

@@ -1,0 +1,159 @@
+{
+  "script_id": "video-01",
+  "script_path": "docs/curriculum-map/video-01-script.md",
+  "title": "為什麼有些同學好像早就知道自己要幹嘛",
+  "policy": "旁白裡出現的每一個數字，都必須在本檔案登記並附來源。驗證腳本會掃出旁白中未登記的數字並中止。",
+  "claims": [
+    {
+      "id": "ntu-income-median",
+      "numbers": [
+        "150",
+        "86",
+        "82",
+        "84"
+      ],
+      "statement": "台大學生家戶所得中位數超過 150 萬，全體樣本 86 萬（萬元）；樣本為民國 82–84 年（西元 1993–1995）出生世代",
+      "source": "沈暉智、林明仁 (2019)《論家戶所得與資產對子女教育之影響—以1993-1995出生世代及其父母稅務資料為例》，《經濟論文叢刊》47(3)",
+      "source_url": "https://econ.ntu.edu.tw/ter/new/data/new/TER47-3/TER473-3.pdf",
+      "status": "verified"
+    },
+    {
+      "id": "ntu-odds-6x",
+      "numbers": [
+        "6"
+      ],
+      "statement": "有錢人家小孩考上台大的機率約為窮人家小孩的 6 倍",
+      "source": "同上；報導者〈教育能翻轉人生嗎──高教的反向重分配現象〉引述",
+      "source_url": "https://www.twreporter.org/a/education-opportunity-inequality-across-income",
+      "status": "verified",
+      "wording_note": "口播用『大約是 6 倍』，不要說『正好 6 倍』。"
+    },
+    {
+      "id": "ntu-reverse-redistribution",
+      "numbers": [],
+      "statement": "政府每生教育經費補助與家戶所得呈正相關，構成反向重分配",
+      "source": "沈暉智、林明仁 (2019)",
+      "status": "verified"
+    },
+    {
+      "id": "ntu-four-cities",
+      "numbers": [
+        "68.44"
+      ],
+      "statement": "台大學生 68.44% 來自台北市、新北市、台中市、高雄市",
+      "source": "駱明慶《誰是台大學生？》(2002)，及 2018 年更新版《誰是台大學生？(2001-2014)》",
+      "source_url": "https://talkecon.com/ntu_admission/",
+      "status": "verified"
+    },
+    {
+      "id": "pisa-rank",
+      "numbers": [
+        "3",
+        "5",
+        "4",
+        "2022"
+      ],
+      "statement": "PISA 2022 台灣數學全球第 3、閱讀第 5、科學第 4",
+      "source": "教育部《臺灣 PISA 2022 成果發表》(2023)",
+      "source_url": "https://www.edu.tw/News_Content.aspx?n=9E7AC85F1954DDA8&sms=169B8E91BB75571F&s=1A08AD2FC666D4C6",
+      "status": "verified"
+    },
+    {
+      "id": "pisa-disadvantaged",
+      "numbers": [
+        "20",
+        "471",
+        "472"
+      ],
+      "statement": "台灣社經地位最弱勢 20% 學生數學平均 471 分，OECD 全體平均 472 分",
+      "source": "臺灣 PISA 2022 成果發表",
+      "status": "verified"
+    },
+    {
+      "id": "pisa-resilient",
+      "numbers": [],
+      "statement": "OECD 評台灣教育體系「具備韌性」",
+      "source": "臺灣 PISA 2022 成果發表",
+      "status": "verified"
+    },
+    {
+      "id": "cram-effect",
+      "numbers": [
+        "0.125"
+      ],
+      "statement": "數學補習的效果約 0.125 個標準差；且社經地位與父母教育期望較高的學生更可能參與補習",
+      "source": "關秉寅、李敦義 (2008)，使用「台灣教育長期追蹤資料庫」(TEPS) 國中生樣本",
+      "status": "verified",
+      "wording_note": "『大概就是全班排名往前挪個兩三名』是為了讓觀眾有感的類比，不是研究原文。口播時語氣須為比喻而非引述。"
+    },
+    {
+      "id": "riley-katwe",
+      "numbers": [
+        "85",
+        "73",
+        "2024"
+      ],
+      "statement": "烏干達隨機實驗：觀看《Queen of Katwe》組數學會考通過率 85%，對照組 73%；女學生效果最大",
+      "source": "Riley, E. (2024) “Role Models in Movies: The Impact of Queen of Katwe on Students' Educational Attainment”, Review of Economics and Statistics 106(2)",
+      "source_url": "https://direct.mit.edu/rest/article/106/2/334/109267/Role-Models-in-Movies-The-Impact-of-Queen-of-Katwe",
+      "status": "verified"
+    },
+    {
+      "id": "breda-stem",
+      "numbers": [
+        "56",
+        "11",
+        "14.5",
+        "2023"
+      ],
+      "statement": "法國 56 位女性科學家進行一小時課堂介入（巴黎地區約兩萬名高中生隨機分派），高三女生進入選擇性 STEM 科系比例由 11% 升至 14.5%",
+      "source": "Breda, Grenet, Monnet & Van Effenterre (2023), The Economic Journal 133(653)",
+      "source_url": "https://academic.oup.com/ej/article-abstract/133/653/1773/7055938",
+      "status": "verified",
+      "wording_note": "『兩萬名』為概數，原文為約 20,000 名學生。"
+    },
+    {
+      "id": "cgd-meta",
+      "numbers": [
+        "0.02"
+      ],
+      "statement": "中低所得國家 13 項教育報酬資訊介入的後設分析，就學參與平均標準化效果量 0.02",
+      "source": "Evans, D. & Mendez Acosta, A., Center for Global Development",
+      "source_url": "https://www.cgdev.org/publication/changing-perceptions-educational-returns-low-and-middle-income-countries-meta-analysis",
+      "status": "verified"
+    },
+    {
+      "id": "corpus-chem",
+      "numbers": [],
+      "statement": "一位觀眾留言表示因高中化學老師課堂播放的網路影片而選擇化學系",
+      "source": "本專案 Track B 語料庫（YouTube Data API 採集，2026-08-16），該則留言 22 讚",
+      "source_file": "data/curriculum_map/regret_corpus/youtube.jsonl",
+      "status": "verified",
+      "wording_note": "引用須匿名、不得改寫原文用字、省略處以「……」標示。這是單一個案，旁白已明講『這不是研究，證明不了任何事』，不得移除該句。"
+    }
+  ],
+  "allowed_bare_numbers": [
+    "一",
+    "二",
+    "三",
+    "四",
+    "五",
+    "六",
+    "七",
+    "八",
+    "九",
+    "十",
+    "百",
+    "千",
+    "萬",
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "banned_claims": [
+    "不得宣稱本頻道能改變觀眾人生軌跡 —— CGD 的 0.02 就是反證，旁白已保留『那是唬爛』一句作為自我約束。",
+    "不得把 0.125 個標準差說成『補習沒用』—— 研究說的是效果小，不是沒有。",
+    "不得把 PISA 的『弱勢生打平 OECD 平均』延伸成『台灣沒有教育不平等』—— 這兩件事並存，全片論點正建立在此。"
+  ]
+}

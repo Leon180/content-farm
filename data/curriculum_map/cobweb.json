@@ -1,0 +1,172 @@
+{
+  "supply_source": "教育部 大專校院概況統計 表A1-6，106／110／114 版拼接",
+  "demand_source": "主計總處 受僱員工薪資調查月報附表，107／110／115 三次發布拼接",
+  "years": [
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113
+  ],
+  "metric": "結構占比漂移（百分點）—— 供給與需求各自正規化後的占比變化",
+  "interpretation": {
+    "oversupply": "供給占比上升、需求占比下降 —— 蛛網模型的過剩訊號",
+    "shortage": "供給占比下降、需求占比上升 —— 短缺訊號",
+    "aligned": "兩者同向，市場在調整",
+    "stable": "兩者都幾乎沒動"
+  },
+  "caveats": [
+    "供給以學門、需求以行業為單位，各自透過不同的對應表落到學科軸，兩套映射是獨立建構的。",
+    "占比漂移是相關而非因果；學生流向也可能受政策宣傳、家長期待與話題能見度影響。",
+    "共同年份僅 9 年，只能看方向，不足以辨識完整週期。"
+  ],
+  "rows": [
+    {
+      "subject": "數學",
+      "supply_share_first": 19.48,
+      "supply_share_last": 20.34,
+      "supply_drift_pp": 0.85,
+      "demand_share_first": 25.07,
+      "demand_share_last": 24.37,
+      "demand_drift_pp": -0.7,
+      "gap_pp": 1.55,
+      "signal": "oversupply"
+    },
+    {
+      "subject": "物理",
+      "supply_share_first": 9.22,
+      "supply_share_last": 9.89,
+      "supply_drift_pp": 0.67,
+      "demand_share_first": 17.23,
+      "demand_share_last": 16.36,
+      "demand_drift_pp": -0.87,
+      "gap_pp": 1.54,
+      "signal": "oversupply"
+    },
+    {
+      "subject": "化學",
+      "supply_share_first": 8.11,
+      "supply_share_last": 8.84,
+      "supply_drift_pp": 0.72,
+      "demand_share_first": 8.64,
+      "demand_share_last": 8.57,
+      "demand_drift_pp": -0.07,
+      "gap_pp": 0.79,
+      "signal": "aligned"
+    },
+    {
+      "subject": "公民/經濟",
+      "supply_share_first": 14.73,
+      "supply_share_last": 15.05,
+      "supply_drift_pp": 0.33,
+      "demand_share_first": 14.84,
+      "demand_share_last": 14.48,
+      "demand_drift_pp": -0.36,
+      "gap_pp": 0.69,
+      "signal": "oversupply"
+    },
+    {
+      "subject": "資訊/程式",
+      "supply_share_first": 4.39,
+      "supply_share_last": 4.99,
+      "supply_drift_pp": 0.6,
+      "demand_share_first": 2.12,
+      "demand_share_last": 2.44,
+      "demand_drift_pp": 0.32,
+      "gap_pp": 0.28,
+      "signal": "aligned"
+    },
+    {
+      "subject": "地理",
+      "supply_share_first": 0.24,
+      "supply_share_last": 0.22,
+      "supply_drift_pp": -0.02,
+      "demand_share_first": 1.16,
+      "demand_share_last": 1.05,
+      "demand_drift_pp": -0.11,
+      "gap_pp": 0.09,
+      "signal": "stable"
+    },
+    {
+      "subject": "地球科學",
+      "supply_share_first": 0.85,
+      "supply_share_last": 0.94,
+      "supply_drift_pp": 0.09,
+      "demand_share_first": 0.14,
+      "demand_share_last": 0.15,
+      "demand_drift_pp": 0.01,
+      "gap_pp": 0.08,
+      "signal": "stable"
+    },
+    {
+      "subject": "生物",
+      "supply_share_first": 7.12,
+      "supply_share_last": 7.89,
+      "supply_drift_pp": 0.77,
+      "demand_share_first": 2.15,
+      "demand_share_last": 2.87,
+      "demand_drift_pp": 0.72,
+      "gap_pp": 0.05,
+      "signal": "aligned"
+    },
+    {
+      "subject": "藝術/設計",
+      "supply_share_first": 8.51,
+      "supply_share_last": 8.42,
+      "supply_drift_pp": -0.1,
+      "demand_share_first": 2.73,
+      "demand_share_last": 2.94,
+      "demand_drift_pp": 0.21,
+      "gap_pp": -0.31,
+      "signal": "aligned"
+    },
+    {
+      "subject": "英文",
+      "supply_share_first": 6.14,
+      "supply_share_last": 5.53,
+      "supply_drift_pp": -0.61,
+      "demand_share_first": 0.68,
+      "demand_share_last": 0.86,
+      "demand_drift_pp": 0.18,
+      "gap_pp": -0.79,
+      "signal": "shortage"
+    },
+    {
+      "subject": "國文",
+      "supply_share_first": 10.79,
+      "supply_share_last": 9.77,
+      "supply_drift_pp": -1.02,
+      "demand_share_first": 12.1,
+      "demand_share_last": 12.38,
+      "demand_drift_pp": 0.28,
+      "gap_pp": -1.3,
+      "signal": "shortage"
+    },
+    {
+      "subject": "生活科技",
+      "supply_share_first": 5.01,
+      "supply_share_last": 3.52,
+      "supply_drift_pp": -1.49,
+      "demand_share_first": 9.35,
+      "demand_share_last": 9.16,
+      "demand_drift_pp": -0.19,
+      "gap_pp": -1.3,
+      "signal": "aligned"
+    },
+    {
+      "subject": "健康/體育",
+      "supply_share_first": 5.1,
+      "supply_share_last": 4.28,
+      "supply_drift_pp": -0.82,
+      "demand_share_first": 3.78,
+      "demand_share_last": 4.36,
+      "demand_drift_pp": 0.58,
+      "gap_pp": -1.4,
+      "signal": "shortage"
+    }
+  ]
+}

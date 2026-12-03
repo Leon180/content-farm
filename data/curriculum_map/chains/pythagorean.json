@@ -1,0 +1,299 @@
+{
+  "chain_id": "pythagorean",
+  "title": "畢氏定理往上通到哪裡",
+  "entry_node": "S-8-6",
+  "audience": "國中生（國二起）",
+  "curriculum_source": {
+    "document": "十二年國民基本教育課程綱要 國民中小學暨普通型高級中等學校－數學領域",
+    "issued": "中華民國107年6月",
+    "url": "https://www.k12ea.gov.tw/files/class_schema/課綱/12-數學/12-1/十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校─數學領域.pdf",
+    "note": "課綱層的節點文字均為原文摘錄；跨節點的銜接關係區分為課綱明文與數學前置兩種，見 links.kind。"
+  },
+  "verification_policy": "每個節點都必須有 source。status=verified 代表已核對原始文件；status=needs_source 代表尚未取得可引用來源，不得寫進旁白。",
+  "nodes": [
+    {
+      "id": "S-8-6",
+      "stage": "國中",
+      "grade": "8",
+      "label": "畢氏定理",
+      "curriculum_text": "畢氏定理（勾股弦定理、商高定理）的意義及其數學史；畢氏定理在生活上的應用；三邊長滿足畢氏定理的三角形必定是直角三角形。",
+      "performance_code": "s-IV-7",
+      "performance_text": "理解畢氏定理與其逆敘述，並能應用於數學解題與日常生活的問題。",
+      "competency_code": "數-J-C3",
+      "status": "verified",
+      "source": "課綱 學習重點對照表",
+      "hook_note": "課綱明文寫『生活上的應用』，但實際教學幾乎不碰後半句。這個落差本身就是影片的題目。"
+    },
+    {
+      "id": "S-9-2",
+      "stage": "國中",
+      "grade": "9",
+      "label": "相似形",
+      "curriculum_text": "相似形對應邊長平方之比；利用三角形相似的概念解應用問題；相似符號（~）。",
+      "performance_code": "s-IV-10",
+      "status": "verified",
+      "source": "課綱 學習內容 S-9-2"
+    },
+    {
+      "id": "G-10-6",
+      "stage": "高中",
+      "grade": "10",
+      "label": "三角比",
+      "curriculum_text": "定義銳角的正弦、餘弦、正切，推廣至廣義角的正弦、餘弦、正切，特殊角的值，使用計算機的 sin, cos, tan 鍵。",
+      "performance_code": "s-V-1",
+      "status": "verified",
+      "source": "課綱 學習內容 G-10-6"
+    },
+    {
+      "id": "G-10-7",
+      "stage": "高中",
+      "grade": "10",
+      "label": "三角比的性質與三角測量",
+      "curriculum_text": "正弦定理，餘弦定理，正射影。連結斜率與直線斜角的正切…（三角測量）。",
+      "status": "verified",
+      "source": "課綱 學習內容 G-10-7"
+    },
+    {
+      "id": "TRACK-11",
+      "stage": "分軌點",
+      "grade": "11",
+      "label": "11 年級數學分軌：數學 A / 數學 B",
+      "curriculum_text": "學生修習數學，從普通型高中 11 年級起分為三個軌道。高數學需求：11 年級數學 A → 12 年級數學甲。不同面向數學需求：數學 A → 數學乙。低數學需求：只修習數學 B。",
+      "status": "verified",
+      "source": "課綱 頁 305–319「11 年級起數學分為三個軌道的建議學習路徑圖」",
+      "decision_note": "這是國中生真正要面對的第一個岔路。課綱寫明『轉軌不致太困難』，但軌道決定了 12 年級能不能修數學甲，也就決定了大學能走哪些路。"
+    },
+    {
+      "id": "G-11A-7",
+      "stage": "高中",
+      "grade": "11A",
+      "label": "平面向量與內積（數學 A）",
+      "curriculum_text": "…與內積，兩向量平行與垂直…",
+      "performance_code": "g-V-5",
+      "status": "verified",
+      "source": "課綱 學習內容 G-11A-7"
+    },
+    {
+      "id": "G-11B-2",
+      "stage": "高中",
+      "grade": "11B",
+      "label": "向量與內積（數學 B）",
+      "curriculum_text": "…與內積，兩向量的垂直與平行…",
+      "performance_code": "g-V-5",
+      "status": "verified",
+      "source": "課綱 學習內容 G-11B-2"
+    },
+    {
+      "id": "A-11A-3",
+      "stage": "高中",
+      "grade": "11A",
+      "label": "矩陣的運算（數學 A）",
+      "curriculum_text": "矩陣的定義，矩陣的係數積與加減運算，矩陣相乘，反方陣。將矩陣視為資料表，用電腦做矩陣運算。",
+      "performance_code": "a-V-3",
+      "status": "verified",
+      "source": "課綱 學習內容 A-11A-3"
+    },
+    {
+      "id": "TRACK-VOC",
+      "stage": "分軌點",
+      "grade": "高職入學",
+      "label": "技術型高中數學分版：A / B / C，由群科綁定",
+      "curriculum_text": "數學分成A、B、C三版本，A版本建議適用家政群、藝術群等；B版本建議適用商業與管理群、外語群、設計群、農業群、食品群、餐旅群、海事群、水產群等；C版本建議適用機械群、動力機械群、電機與電子群、化工群、土木與建築群等。",
+      "status": "verified",
+      "source": "十二年國教課程綱要 技術型高級中等學校－數學領域，頁 1236–1238",
+      "decision_note": "與普通高中最大的差別：普高在 11 年級才分軌，課綱明寫『轉軌不致太困難』；高職是**入學當下由群科決定**，改版本等於轉科。國三填志願的那一刻就定了。"
+    },
+    {
+      "id": "VOC-A",
+      "stage": "高職",
+      "label": "數學 A 版（家政群、藝術群）",
+      "curriculum_text": "空間與形狀主題僅 S-10-1～S-10-3（S-10-3 為『圓與直線的關係』）。全版本無向量、無內積、無矩陣。",
+      "status": "verified",
+      "source": "技高數學領域課綱 數學A版學習內容表",
+      "decision_note": "選家政群或藝術群的學生，高職三年不會碰到向量與矩陣 —— 而那正是通往線性代數的入口。"
+    },
+    {
+      "id": "VOC-B",
+      "stage": "高職",
+      "label": "數學 B 版（商管、外語、設計、農業、食品、餐旅、海事、水產群）",
+      "curriculum_text": "S-10-3 向量的作圖；N-10-11 向量的內積。無矩陣。",
+      "status": "verified",
+      "source": "技高數學領域課綱 數學B版學習內容表"
+    },
+    {
+      "id": "VOC-C",
+      "stage": "高職",
+      "label": "數學 C 版（機械、動力機械、電機與電子、化工、土木與建築群）",
+      "curriculum_text": "S-10-2 銳角的三角函數；S-10-3 正弦與餘弦定理；S-10-4 向量及其基本運算；S-10-5 向量的內積；S-10-6 內積的應用；S-11-1 三角測量；S-11-4 空間向量；A-11-3 一次方程組與矩陣列運算；A-11-4 矩陣的運算。",
+      "status": "verified",
+      "source": "技高數學領域課綱 數學C版學習內容表",
+      "decision_note": "C 版的空間與形狀主題有 17 個節點，A 版只有 3 個。這是同一屆國中畢業生之間最大的數學路徑落差。"
+    },
+    {
+      "id": "UNIV-LINALG",
+      "stage": "大學",
+      "label": "線性代數",
+      "status": "verified",
+      "source": "國立中央大學資電學院各系等同課程對照表",
+      "evidence": "通訊系 工程數學-線性代數 CO1007 必修；電機系 工程數學-線性代數 EE1009 必修；資工系 線性代數 CE2005 必修。同一張表上『資料結構』在通訊系與電機系僅為選修 —— 線性代數的必修覆蓋面比資料結構更廣。",
+      "source_url": "https://data.ee.ncu.edu.tw/ApproachTableFile?id=60",
+      "caveat": "單一學院的對照表。若要口播『理工科都要修』需再取 2–3 所不同層級學校佐證。"
+    },
+    {
+      "id": "APP-GPS",
+      "stage": "現代應用",
+      "label": "衛星定位",
+      "status": "verified",
+      "source": "GPS.gov（美國政府官方 GPS 資訊網）Trilateration 教材",
+      "evidence": "原文：『Trilateration is determining a position by knowing your distance from at least 3 known points. In GPS those known points are the satellites themselves.』距離由 Distance = Rate × Time 求得，Rate 為光速 299,792,458 m/s。",
+      "source_url": "https://www.gps.gov/trilateration",
+      "chain_note": "三邊測量求交點，本質是解距離方程式；距離公式即畢氏定理在座標系的形式。"
+    },
+    {
+      "id": "APP-3D",
+      "stage": "現代應用",
+      "label": "3D 繪圖與遊戲物理",
+      "status": "verified",
+      "source": "Lambert 餘弦定律（Lambertian reflection），電腦圖學標準模型",
+      "corpus_support": "youtube 留言 398 讚：「我的職業是遊戲的程式設計，三角函式和向量的知識在工作中是非常重要的…」",
+      "evidence": "漫反射強度 f = max(0, dot(N, L))，N 為表面法向量、L 為指向光源的向量。當兩者皆為單位向量時，內積直接等於夾角餘弦。",
+      "source_url": "https://www.scratchapixel.com/lessons/3d-basic-rendering/introduction-to-shading//diffuse-lambertian-shading.html",
+      "chain_note": "這是高職數學 C 版 S-10-6『內積的應用』與普高 G-11A-7 直接對應的現實用途。"
+    },
+    {
+      "id": "APP-ML",
+      "stage": "現代應用",
+      "label": "機器學習的距離度量",
+      "status": "verified",
+      "source": "scikit-learn 官方文件 Nearest Neighbors",
+      "evidence": "KNeighborsClassifier 的預設 metric 為 'minkowski'，當 p=2 時即為標準歐氏距離。歐氏距離為 n 維的畢氏定理。",
+      "source_url": "https://scikit-learn.org/stable/modules/neighbors.html",
+      "chain_note": "k-NN、分群與向量檢索都以歐氏距離為預設度量。"
+    }
+  ],
+  "links": [
+    {
+      "from": "S-8-6",
+      "to": "S-9-2",
+      "kind": "prerequisite",
+      "note": "相似形的邊長平方比與畢氏定理同屬直角三角形性質；課綱未明文串接，屬數學前置關係。"
+    },
+    {
+      "from": "S-9-2",
+      "to": "G-10-6",
+      "kind": "prerequisite",
+      "note": "三角比由相似三角形的邊長比定義，是課綱 G-10-6 說明中『根據圖形之測量而估算三角比』的基礎。"
+    },
+    {
+      "from": "G-10-6",
+      "to": "G-10-7",
+      "kind": "curriculum_stated",
+      "note": "同為 10 年級幾何主題，課綱連續編碼。"
+    },
+    {
+      "from": "G-10-7",
+      "to": "TRACK-11",
+      "kind": "curriculum_stated",
+      "note": "11 年級起分軌，見路徑圖。"
+    },
+    {
+      "from": "TRACK-11",
+      "to": "G-11A-7",
+      "kind": "curriculum_stated",
+      "note": "數學 A 軌道。"
+    },
+    {
+      "from": "TRACK-11",
+      "to": "G-11B-2",
+      "kind": "curriculum_stated",
+      "note": "數學 B 軌道。"
+    },
+    {
+      "from": "G-11A-7",
+      "to": "A-11A-3",
+      "kind": "curriculum_stated",
+      "note": "課綱說明中以平面向量的具體操作導入矩陣。"
+    },
+    {
+      "from": "S-9-2",
+      "to": "TRACK-VOC",
+      "kind": "curriculum_stated",
+      "note": "國中畢業的另一條路：技術型高中。分版由群科綁定。"
+    },
+    {
+      "from": "TRACK-VOC",
+      "to": "VOC-A",
+      "kind": "curriculum_stated",
+      "note": "家政群、藝術群。"
+    },
+    {
+      "from": "TRACK-VOC",
+      "to": "VOC-B",
+      "kind": "curriculum_stated",
+      "note": "商管、外語、設計、農業、食品、餐旅、海事、水產群。"
+    },
+    {
+      "from": "TRACK-VOC",
+      "to": "VOC-C",
+      "kind": "curriculum_stated",
+      "note": "機械、動力機械、電機與電子、化工、土木與建築群。"
+    },
+    {
+      "from": "VOC-C",
+      "to": "UNIV-LINALG",
+      "kind": "prerequisite",
+      "note": "C 版含矩陣運算，是三個版本中唯一接得上線性代數的。大學端已佐證。"
+    },
+    {
+      "from": "A-11A-3",
+      "to": "UNIV-LINALG",
+      "kind": "prerequisite",
+      "note": "已佐證，見終點節點的 evidence 欄"
+    },
+    {
+      "from": "G-11A-7",
+      "to": "APP-3D",
+      "kind": "application",
+      "note": "已佐證，見終點節點的 evidence 欄"
+    },
+    {
+      "from": "S-8-6",
+      "to": "APP-GPS",
+      "kind": "application",
+      "note": "已佐證，見終點節點的 evidence 欄"
+    },
+    {
+      "from": "UNIV-LINALG",
+      "to": "APP-ML",
+      "kind": "application",
+      "note": "已佐證，見終點節點的 evidence 欄"
+    }
+  ],
+  "traps": [
+    "技術型高中的學習內容代碼是**版本內部編號**，跨版本同代碼指涉完全不同的內容。實例：S-10-3 在 A 版是『圓與直線的關係』、B 版是『向量的作圖』、C 版是『正弦與餘弦定理』；A-11-4 在 A/B 版是『二元一次不等式』、C 版是『矩陣的運算』。任何跨版本比較都必須帶版本前綴，否則會得到完全錯誤的結論。"
+  ],
+  "known_gaps": [
+    "高職實際轉科比例：教育部《高級中等學校概況統計》113 學年度全文未出現「轉科」欄位（grep 命中 0 次），亦未見其他官方統計發布。目前結論是**這項統計不公開**，而非尚未查。影片中只能陳述制度上的差異（普高課綱明寫『轉軌不致太困難』、高職由群科綁定），不得宣稱轉科『很難』或給出任何比例。"
+  ],
+  "cohort_split": {
+    "status": "verified",
+    "source": "教育部統計處《高級中等學校概況統計》113 學年度 表3-14／3-16／3-18／3-20",
+    "source_url": "https://stats.moe.gov.tw/files/ebook/high/113highprint.pdf",
+    "academic_year": "113",
+    "students": {
+      "普通科": 278503,
+      "綜合高中": 21609,
+      "專業群科": 210498,
+      "實用技能學程": 21767
+    },
+    "total": 532377,
+    "shares_pct": {
+      "普通科": 52.3,
+      "綜合高中": 4.1,
+      "專業群科": 39.5,
+      "實用技能學程": 4.1
+    },
+    "headline": "專業群科占 39.5%；加計實用技能學程為 43.6%。原本『約四成進技職體系』的說法成立，可口播。",
+    "wording_note": "這是在學學生數的分布，不是國中畢業生的升學流向。口播時用『高中職學生裡有四成多在技職體系』較精確，避免說成『四成國中畢業生選擇技職』。"
+  }
+}
