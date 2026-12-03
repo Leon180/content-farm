@@ -1,0 +1,8 @@
+{
+  "name": "content-farm-presenter-live2d",
+  "private": true,
+  "description": "Build tooling for the Live2D presenter page (bundles stage.ts with the Cubism Web Framework)",
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

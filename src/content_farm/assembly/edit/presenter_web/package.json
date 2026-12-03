@@ -1,0 +1,9 @@
+{
+  "name": "content-farm-presenter-web",
+  "private": true,
+  "description": "three.js + three-vrm runtime for the assembly_edit presenter layer",
+  "dependencies": {
+    "@pixiv/three-vrm": "3.3.3",
+    "three": "0.170.0"
+  }
+}

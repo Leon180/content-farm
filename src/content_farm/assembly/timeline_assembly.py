@@ -153,42 +153,16 @@ async def assemble_from_timeline(
     width = width if width is not None else preset.width
     height = height if height is not None else preset.height
     fps = fps if fps is not None else preset.fps
-    clips = scan_timeline_clips(visual_dir)
-    if not clips:
-        msg = f"No timeline clips found in {visual_dir}"
-        raise FileNotFoundError(msg)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     tmp_dir = output_dir / "_tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-
-    # Step 1: Normalize each clip, filling gaps with black frames
-    normalized: list[Path] = []
-    cursor = 0.0  # current position in seconds
-    for i, clip in enumerate(clips):
-        # Insert black filler if there's a gap before this clip
-        gap = clip.start_seconds - cursor
-        if gap > 0.05:  # >50ms gap
-            filler_path = tmp_dir / f"black_{i:03d}.mp4"
-            await _generate_black(
-                filler_path, duration=gap,
-                ffmpeg_path=ffmpeg_path,
-                width=width, height=height, fps=fps,
-            )
-            normalized.append(filler_path)
-
-        norm_path = tmp_dir / f"norm_{i:03d}.mp4"
-        await _normalize_clip(
-            clip, norm_path,
-            ffmpeg_path=ffmpeg_path, ffprobe_path=ffprobe_path,
-            width=width, height=height, fps=fps,
-        )
-        normalized.append(norm_path)
-        cursor = clip.end_seconds
-
-    # Step 2: Concat normalized clips
-    concat_path = tmp_dir / "video_only.mp4"
-    await _concat_clips(normalized, concat_path, ffmpeg_path)
+    base = await build_timeline_base(
+        visual_dir=visual_dir, tmp_dir=tmp_dir,
+        ffmpeg_path=ffmpeg_path, ffprobe_path=ffprobe_path,
+        width=width, height=height, fps=fps,
+    )
+    clips = base.clips
+    concat_path = base.video_path
 
     # Step 3: Merge with audio
     merged_path = tmp_dir / "merged.mp4"
@@ -209,6 +183,62 @@ async def assemble_from_timeline(
         len(clips), draft_path,
     )
     return draft_path
+
+
+@dataclass(frozen=True)
+class TimelineBase:
+    """Silent concatenated timeline video plus the clips it was built from."""
+
+    video_path: Path
+    clips: tuple[TimelineClip, ...]
+
+
+async def build_timeline_base(
+    *,
+    visual_dir: Path,
+    tmp_dir: Path,
+    ffmpeg_path: str,
+    ffprobe_path: str,
+    width: int,
+    height: int,
+    fps: int,
+) -> TimelineBase:
+    """Normalize every timeline clip (black frames fill gaps) and concat them.
+
+    Writes ``tmp_dir/video_only.mp4``. Clip spans on the output timeline equal
+    each clip's ``start_seconds``..``end_seconds`` because gaps are filled.
+    """
+    clips = scan_timeline_clips(visual_dir)
+    if not clips:
+        msg = f"No timeline clips found in {visual_dir}"
+        raise FileNotFoundError(msg)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    normalized: list[Path] = []
+    cursor = 0.0  # current position in seconds
+    for i, clip in enumerate(clips):
+        gap = clip.start_seconds - cursor
+        if gap > 0.05:  # >50ms gap
+            filler_path = tmp_dir / f"black_{i:03d}.mp4"
+            await _generate_black(
+                filler_path, duration=gap,
+                ffmpeg_path=ffmpeg_path,
+                width=width, height=height, fps=fps,
+            )
+            normalized.append(filler_path)
+
+        norm_path = tmp_dir / f"norm_{i:03d}.mp4"
+        await _normalize_clip(
+            clip, norm_path,
+            ffmpeg_path=ffmpeg_path, ffprobe_path=ffprobe_path,
+            width=width, height=height, fps=fps,
+        )
+        normalized.append(norm_path)
+        cursor = clip.end_seconds
+
+    concat_path = tmp_dir / "video_only.mp4"
+    await _concat_clips(normalized, concat_path, ffmpeg_path)
+    return TimelineBase(video_path=concat_path, clips=tuple(clips))
 
 
 async def _normalize_clip(

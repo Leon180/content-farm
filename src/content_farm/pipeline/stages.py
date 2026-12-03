@@ -11,11 +11,16 @@ from __future__ import annotations
 import json as _json
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from content_farm.pipeline.container import ServiceContainer
 from content_farm.pipeline.context import PipelineContext
 from content_farm.script_gen.schemas import ScriptRequest
 from content_farm.types import Orientation
+
+if TYPE_CHECKING:
+    from content_farm.assembly.edit.plan import EditPlan, PresenterSpec
+    from content_farm.script_gen.schemas import Script
 
 logger = logging.getLogger(__name__)
 
@@ -370,6 +375,96 @@ async def run_timeline_assembly_stage(
         file_size_bytes=file_size,
         output_dir=str(ctx.run_dir / "assembly"),
     )
+
+
+EDIT_BACKENDS = ("native", "hyperframes")
+
+
+async def run_edit_assembly_stage(
+    ctx: PipelineContext,
+    container: ServiceContainer,
+    backend: str = "native",
+) -> None:
+    """Timeline assembly plus the editing template → ``assembly/edited.mp4``.
+
+    Opt-in (``assembly_edit``); ``assembly_timeline`` stays the default.
+    Beats come from ``<run_dir>/edit_plan.json``; when it is missing, a default
+    plan (one section title per chapter) is written there first.
+    ``backend`` picks the renderer: ``native`` (numpy + ffmpeg) or ``hyperframes``
+    (HTML project rendered by the HyperFrames CLI, kept in ``assembly/_hyperframes``).
+    """
+    from content_farm.assembly.drawtext import parse_srt
+    from content_farm.assembly.edit import hf_render, render
+    from content_farm.assembly.edit.plan import resolve_beats, resolve_cues, scene_timing
+    from content_farm.assembly.schemas import AssemblyArtifact
+
+    assert ctx.voice is not None
+    assert ctx.script is not None
+    if backend not in EDIT_BACKENDS:
+        raise ValueError(f"unknown edit backend {backend!r}; expected one of {EDIT_BACKENDS}")
+
+    plan = _load_or_create_edit_plan(ctx.run_dir / "edit_plan.json", ctx.script)
+    presenter = _resolved_presenter(plan, ctx.run_dir, backend)
+    subtitle_path = Path(ctx.subtitle.file_path) if ctx.subtitle else None
+    has_srt = subtitle_path is not None and subtitle_path.is_file()
+    srt_entries = parse_srt(subtitle_path.read_text(encoding="utf-8")) if has_srt else []
+    starts, durations = scene_timing(ctx.voice.segments)
+    timing = {
+        "scene_starts": starts,
+        "scene_durations": durations,
+        "narrations": {s.scene_number: s.narration for s in ctx.script.scenes},
+        "srt_entries": srt_entries,
+        "total": ctx.voice.total_duration_seconds,
+    }
+    beats = resolve_beats(plan, **timing)
+    cues = resolve_cues(plan, **timing)
+
+    output_dir = ctx.run_dir / "assembly"
+    common = {
+        "visual_dir": ctx.run_dir / "visual",
+        "audio_path": Path(ctx.voice.full_audio_path) if ctx.voice.full_audio_path else (
+            ctx.run_dir / "audio" / "full.mp3"
+        ),
+        "output_dir": output_dir,
+        "beats": beats,
+        "orientation": getattr(ctx.script, "orientation", None) or Orientation.LANDSCAPE,
+        "ffmpeg_path": container.settings.ffmpeg_path,
+    }
+    if backend == "hyperframes":
+        edited_path = await hf_render.assemble_edit_hyperframes(subtitle_entries=srt_entries, **common)
+    else:
+        edited_path = await render.assemble_edit(
+            subtitle_path=subtitle_path, presenter=presenter, presenter_cues=cues, **common,
+        )
+    ctx.assembly = AssemblyArtifact(
+        file_path=str(edited_path),
+        total_duration_seconds=ctx.voice.total_duration_seconds,
+        file_size_bytes=edited_path.stat().st_size,
+        output_dir=str(output_dir),
+    )
+
+
+def _resolved_presenter(plan: EditPlan, run_dir: Path, backend: str) -> PresenterSpec | None:
+    """The plan's presenter with its model path made absolute (fails early if missing)."""
+    from content_farm.assembly.edit.presenter import resolve_model
+
+    if plan.presenter is None:
+        return None
+    if backend != "native":
+        raise ValueError(f"the presenter layer is only supported by the native backend, not {backend!r}")
+    model = resolve_model(plan.presenter, run_dir=run_dir, root=Path.cwd())
+    return plan.presenter.model_copy(update={"model": str(model)})
+
+
+def _load_or_create_edit_plan(plan_path: Path, script: Script) -> EditPlan:
+    from content_farm.assembly.edit.plan import default_plan, load_plan, save_plan
+
+    if plan_path.is_file():
+        return load_plan(plan_path)
+    plan = default_plan(script)
+    save_plan(plan, plan_path)
+    logger.info("Wrote default edit plan (%d beats) to %s", len(plan.beats), plan_path)
+    return plan
 
 
 # ------------------------------------------------------------------

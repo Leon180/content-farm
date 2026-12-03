@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 STAGES = (
     "voice", "visual", "visual_timeline", "blank_visual", "subtitle",
-    "thumbnail", "assembly", "assembly_timeline", "template", "drive",
+    "thumbnail", "assembly", "assembly_timeline", "assembly_edit", "template", "drive",
     "prepareupload", "youtube",
 )
 
@@ -273,7 +273,7 @@ def _check_narration_numbers(script: Script, run_dir: Path) -> tuple[str, ...]:
     )
 
 
-async def run_stage(stage: str, run_dir: Path) -> None:
+async def run_stage(stage: str, run_dir: Path, edit_backend: str = "native") -> None:
     """Load context from disk, run one stage, save artifact."""
     from content_farm.pipeline import stages
 
@@ -369,6 +369,16 @@ async def run_stage(stage: str, run_dir: Path) -> None:
                 )
                 sys.exit(1)
             await stages.run_timeline_assembly_stage(ctx, container)
+            _save_artifact(run_dir, "assembly", ctx.assembly)
+
+        elif stage == "assembly_edit":
+            if ctx.voice is None:
+                print(
+                    "Error: voice artifacts required for edit assembly",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            await stages.run_edit_assembly_stage(ctx, container, backend=edit_backend)
             _save_artifact(run_dir, "assembly", ctx.assembly)
 
         elif stage == "template":
@@ -556,6 +566,11 @@ def main() -> None:
              "(prefixed with output/), 'latest', or omit entirely (uses "
              "newest run under output/ with a script.json).",
     )
+    parser.add_argument(
+        "--edit-backend", choices=("native", "hyperframes"), default="native",
+        help="Renderer for --stage assembly_edit (default: native). "
+             "'hyperframes' needs Node/npx and keeps an editable project in assembly/_hyperframes.",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -569,7 +584,7 @@ def main() -> None:
         print(f"❌ {exc}", file=sys.stderr)
         sys.exit(1)
 
-    asyncio.run(run_stage(args.stage, run_dir))
+    asyncio.run(run_stage(args.stage, run_dir, edit_backend=args.edit_backend))
 
 
 if __name__ == "__main__":
