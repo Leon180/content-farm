@@ -116,7 +116,8 @@ def speech_tracks(samples: np.ndarray, sample_rate: int, n: int, fps: int) -> Tr
     talk = follow(level, fps, 0.12)
     return {
         "ParamMouthOpenY": level * shape[:, 0],
-        "ParamMouthForm": level * shape[:, 1],
+        # the syllable's shape holds while the mouth is open (it only picks which open mouth shows)
+        "ParamMouthForm": shape[:, 1] * np.clip(level * 3, 0, 1),
         "nod": 7.0 * talk,                             # added to ParamAngleY
         "brow": np.clip(follow(level, fps, 0.3) * 1.2 - 0.3, 0, 0.6),
         "talk": talk,
@@ -158,6 +159,16 @@ def apply_acts(tracks: Tracks, acts: Sequence[Act], fps: int) -> Tracks:
     return out
 
 
+WAVE_HZ = 2.2
+
+
+def hand_wave_track(arm_r: np.ndarray, fps: int) -> np.ndarray:
+    """ParamHandWave: rock the hand while the wave pose (ParamArmR = 1) is up, easing in and out."""
+    t = _times(len(arm_r), fps)
+    raised = follow((arm_r >= 0.9).astype(float), fps, 0.15)
+    return np.sin(2 * np.pi * WAVE_HZ * t) * raised
+
+
 def clamp(tracks: Tracks) -> Tracks:
     return {k: np.clip(v, PARAMS[k][0], PARAMS[k][2]) for k, v in tracks.items() if k in PARAMS}
 
@@ -168,7 +179,9 @@ def performance_tracks(n: int, fps: int, samples: np.ndarray | None = None, samp
     tracks = idle_tracks(n, fps, seed)
     if samples is not None and len(samples):
         tracks = apply_speech(tracks, speech_tracks(samples, sample_rate, n, fps))
-    tracks = clamp(apply_acts(tracks, acts, fps))
+    tracks = apply_acts(tracks, acts, fps)
+    tracks["ParamHandWave"] = hand_wave_track(tracks["ParamArmR"], fps)
+    tracks = clamp(tracks)
     tracks.update(hair_tracks(tracks, fps))
     return tracks
 

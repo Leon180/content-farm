@@ -18,19 +18,21 @@ import numpy as np
 
 from content_farm.assembly.edit.presenter_live2d import RIG_PARAMS
 from content_farm.puppet import keyforms as kf
+from content_farm.puppet import poses
 from content_farm.puppet.mesh import Mesh, build_mesh
 from content_farm.puppet.psd_layers import ArtDocument, ArtLayer, bleed_under
 
 PARAMS: dict[str, tuple[float, float, float]] = {
     **RIG_PARAMS,
-    "ParamMug": (0, 0, 1), "ParamPet": (0, 0, 1),
+    "ParamMug": (0, 0, 1), "ParamPet": (0, 0, 1), "ParamHandWave": (-1, 0, 1),
     "ParamHairFront": (-1, 0, 1), "ParamHairSide": (-1, 0, 1), "ParamHairBack": (-1, 0, 1),
 }
 
 HEAD_TURN_RAD = math.radians(10)   # ParamAngleX = +-30
 HEAD_NOD_RAD = math.radians(8)    # ParamAngleY = +-30
 BREATH_PX = 4.0
-ARM_FADE_S = 0.18
+ARM_SWING_S = 0.32                 # per phase: old arm swings down, new arm swings up
+ARM_MESH_STEP = 24                 # finer mesh on arm layers so the swing bends smoothly
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,7 @@ class Switch:
     id: str
     param: str
     options: tuple[tuple[float, str], ...]   # (param value, layer id)
-    fade: float
+    fade: float                              # seconds per swing phase
     overrides: tuple[str, ...] = ()          # layers that hide this switch once fully shown
 
 
@@ -67,7 +69,7 @@ class PuppetLayer:
     texture: np.ndarray
     keyforms: tuple[kf.Keyform, ...] = ()
     clip: str | None = None
-    opacity: OpacityRule | None = None
+    opacity: tuple[OpacityRule, ...] = ()    # multiplied together
     switch: str | None = None
 
 
@@ -97,6 +99,8 @@ def layer_id(name: str) -> str:
 
 ARM_OPTIONS = ((0.0, "arm_down"), (0.25, "arms_chest_palms"), (0.5, "arm_chin"),
                (0.75, "arm_point"), (1.0, "arm_wave"))
+MOUTH_SHAPES = ("a", "o", "smile")
+MOUTH_PARTS = tuple(f"{shape}_{part}" for shape in MOUTH_SHAPES for part in ("cavity", "line"))
 HEAD_LAYERS = ("hair_back", "face", "hair_side_L", "hair_side_R", "hair_front")
 
 # PSD layer name -> (deformer, depth for head turn or None). Draw order is this order.
@@ -111,19 +115,29 @@ LAYERS: dict[str, tuple[str, kf.Depth | None]] = {
     **{f"eye_{s}_{p}": ("head", kf.Depth(1.0, 0.03)) for s in "LR" for p in ("white", "iris", "lash")},
     "eyes_closed": ("head", kf.Depth(1.0, 0.03)), "eyes_smile": ("head", kf.Depth(1.0, 0.03)),
     **{f"mouth_{p}": ("head", kf.Depth(1.0, 0.03))
-       for p in ("a_skin", "closed_line", "a_cavity", "a_line")},
+       for p in ("a_skin", "closed_line", *MOUTH_PARTS)},
     "hair_side_L": ("head", kf.Depth(0.5, 0.1)), "hair_side_R": ("head", kf.Depth(0.5, 0.1)),
     "hair_front": ("head", kf.Depth(1.0, 0.14)),
 }
 
-OPACITY: dict[str, OpacityRule] = {
-    "eyes_closed": OpacityRule(("ParamEyeLOpen", "ParamEyeROpen"), "min", (0.0, 0.12), (1.0, 0.0)),
-    "eyes_smile": OpacityRule(("ParamEyeLSmile", "ParamEyeRSmile"), "max", (0.35, 0.65), (0.0, 1.0)),
-    "mouth_closed_line": OpacityRule(("ParamMouthOpenY",), "max", (0.05, 0.3), (1.0, 0.0)),
-    "mouth_a_cavity": OpacityRule(("ParamMouthOpenY",), "max", (0.0, 0.12), (0.0, 1.0)),
-    "mouth_a_line": OpacityRule(("ParamMouthOpenY",), "max", (0.0, 0.12), (0.0, 1.0)),
-    "arms_cheer": OpacityRule(("ParamArmL",), "max", (0.3, 0.7), (0.0, 1.0)),
-    "arms_chest_mug": OpacityRule(("ParamMug",), "max", (0.3, 0.7), (0.0, 1.0)),
+def _rule(param: str, keys: tuple[float, ...], values: tuple[float, ...]) -> OpacityRule:
+    return OpacityRule((param,), "max", keys, values)
+
+
+MOUTH_OPEN = _rule("ParamMouthOpenY", (0.0, 0.12), (0.0, 1.0))
+# ParamMouthForm picks the open shape: narrow -> o, middle -> a, wide -> smile (e/i)
+MOUTH_SHAPE_RULES = {
+    "o": _rule("ParamMouthForm", (-0.6, -0.25), (1.0, 0.0)),
+    "a": _rule("ParamMouthForm", (-0.6, -0.25, 0.25, 0.6), (0.0, 1.0, 1.0, 0.0)),
+    "smile": _rule("ParamMouthForm", (0.25, 0.6), (0.0, 1.0)),
+}
+OPACITY: dict[str, tuple[OpacityRule, ...]] = {
+    "eyes_closed": (OpacityRule(("ParamEyeLOpen", "ParamEyeROpen"), "min", (0.0, 0.12), (1.0, 0.0)),),
+    "eyes_smile": (OpacityRule(("ParamEyeLSmile", "ParamEyeRSmile"), "max", (0.35, 0.65), (0.0, 1.0)),),
+    "mouth_closed_line": (_rule("ParamMouthOpenY", (0.05, 0.3), (1.0, 0.0)),),
+    **{f"mouth_{part}": (MOUTH_OPEN, MOUTH_SHAPE_RULES[part.rsplit("_", 1)[0]]) for part in MOUTH_PARTS},
+    "arms_cheer": (_rule("ParamArmL", (0.3, 0.7), (0.0, 1.0)),),
+    "arms_chest_mug": (_rule("ParamMug", (0.3, 0.7), (0.0, 1.0)),),
 }
 
 # hair layer id -> (physics output param, root y share of the layer box, swing amplitude px)
@@ -170,10 +184,15 @@ def _eye_keyforms(lid: str, part: str, v: np.ndarray, ctx: Context) -> list[kf.K
 
 
 def _mouth_keyforms(lid: str, v: np.ndarray, ctx: Context) -> list[kf.Keyform]:
-    if lid not in ("mouth_a_cavity", "mouth_a_line"):
+    part = lid.removeprefix("mouth_")
+    if part not in MOUTH_PARTS:
         return []
-    box = _union([ctx.boxes["mouth_a_cavity"], ctx.boxes["mouth_a_line"]])
-    return [kf.mouth_open(v, box), kf.mouth_form(v, box)]
+    shape = part.rsplit("_", 1)[0]
+    box = _union([ctx.boxes[f"mouth_{shape}_cavity"], ctx.boxes[f"mouth_{shape}_line"]])
+    out = [kf.mouth_open(v, box)]
+    if shape == "a":
+        out.append(kf.mouth_form(v, box))
+    return out
 
 
 def _hair_keyforms(lid: str, v: np.ndarray, ctx: Context) -> list[kf.Keyform]:
@@ -202,12 +221,34 @@ def layer_keyforms(lid: str, deformer: str, depth: kf.Depth | None, v: np.ndarra
     return tuple(out)
 
 
-MeshBuilder = Callable[[np.ndarray, int, int], Mesh]
+MeshBuilder = Callable[[np.ndarray, int, int, int | None], Mesh]
 
 
 BODY_LAYER = "body (arms + head cleared)"
 ARM_LAYERS = ("arm_down (default)", "arms_chest_palms", "arm_chin", "arm_point", "arm_wave",
               "arms_chest_mug", "arms_cheer")
+
+
+def shoulders(ctx: Context) -> tuple[tuple[float, float], ...]:
+    """Shoulder joints (screen left = character's right first), estimated from face and body."""
+    face, body = ctx.boxes["face"], ctx.boxes["body"]
+    centre, reach = (body[0] + body[2]) / 2, 0.91 * (face[2] - face[0])
+    return (centre - reach, face[3] + 90), (centre + reach, face[3] + 90)
+
+
+def arm_keyforms(doc: ArtDocument, name: str, v: np.ndarray, ctx: Context) -> list[kf.Keyform]:
+    """Swing (pose-change in-between) and, for the wave pose, the hand wave."""
+    lid = layer_id(name)
+    if lid not in {layer for _, layer in ARM_OPTIONS[1:]}:
+        return []
+    art, base = doc.get(name), doc.get(ARM_LAYERS[0])
+    body = ctx.boxes["body"]
+    swing = poses.swing_keyform(v, art, poses.arm_swings(art, base, shoulders(ctx), (body[0] + body[2]) / 2))
+    out = [swing] if swing is not None else []
+    if lid == "arm_wave":
+        wave = poses.hand_wave(v, art, base)
+        out += [wave] if wave is not None else []
+    return out
 
 
 def prepared_art(doc: ArtDocument, name: str) -> ArtLayer:
@@ -227,16 +268,17 @@ def build_puppet(doc: ArtDocument, mesher: MeshBuilder = build_mesh) -> Puppet:
         if name not in doc.layers:
             raise KeyError(f"PSD is missing rigged layer {name!r}")
         art, lid = prepared_art(doc, name), layer_id(name)
-        mesh = mesher(art.alpha, art.left, art.top)
+        mesh = mesher(art.alpha, art.left, art.top, ARM_MESH_STEP if name in ARM_LAYERS else None)
+        keyforms = layer_keyforms(lid, deformer, depth, mesh.vertices, ctx)
         layers.append(PuppetLayer(
             id=lid, deformer=deformer, mesh=mesh, texture=art.rgba,
-            keyforms=layer_keyforms(lid, deformer, depth, mesh.vertices, ctx),
+            keyforms=keyforms + tuple(arm_keyforms(doc, name, mesh.vertices, ctx)),
             clip=layer_id(art.clip_to) if art.clip_to else None,
-            opacity=OPACITY.get(lid), switch="arm_pose" if lid in switch_layers else None,
+            opacity=OPACITY.get(lid, ()), switch="arm_pose" if lid in switch_layers else None,
         ))
     return Puppet(
         width=doc.width, height=doc.height, params=dict(PARAMS), deformers=deformers(ctx),
-        layers=tuple(layers), switches=(Switch("arm_pose", "ParamArmR", ARM_OPTIONS, ARM_FADE_S,
+        layers=tuple(layers), switches=(Switch("arm_pose", "ParamArmR", ARM_OPTIONS, ARM_SWING_S,
                                   ("arms_chest_mug", "arms_cheer")),),
         framing={"upper": upper_framing(ctx)},
     )

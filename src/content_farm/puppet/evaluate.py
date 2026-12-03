@@ -12,12 +12,15 @@ from collections.abc import Mapping
 
 import numpy as np
 
+from content_farm.puppet.poses import SWING_PARAM
 from content_farm.puppet.rig import Deformer, OpacityRule, Puppet, PuppetLayer
 
 
 def _param(params: Mapping[str, float], puppet: Puppet, name: str) -> float:
     if name in params:
         return float(params[name])
+    if name == SWING_PARAM:
+        return 1.0
     return float(puppet.params.get(name, (0, 0, 0))[1])
 
 
@@ -50,9 +53,12 @@ def deform_layer(puppet: Puppet, layer: PuppetLayer, params: Mapping[str, float]
     return points
 
 
-def opacity(rule: OpacityRule | None, params: Mapping[str, float], puppet: Puppet) -> float:
-    if rule is None:
-        return 1.0
+def _rule_value(rule: OpacityRule, params: Mapping[str, float], puppet: Puppet) -> float:
     values = [_param(params, puppet, p) for p in rule.params]
     x = min(values) if rule.combine == "min" else max(values)
     return float(np.interp(x, rule.keys, rule.values))
+
+
+def opacity(rules: tuple[OpacityRule, ...], params: Mapping[str, float], puppet: Puppet) -> float:
+    """Product of the layer's opacity rules (1 with no rules)."""
+    return float(np.prod([_rule_value(r, params, puppet) for r in rules])) if rules else 1.0

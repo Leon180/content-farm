@@ -111,9 +111,12 @@ async function gpuLayer(prog, base, layer) {
   };
 }
 
+const SWING = "@swing";   // per-layer pose-change sweep (0 = arm back at the down pose, 1 = as drawn)
+
 function makeReader(puppet, params) {
   return (name) => {
     if (params && name in params) return params[name];
+    if (name === SWING) return 1;
     const spec = puppet.params[name];
     return spec ? spec[1] : 0;
   };
@@ -159,8 +162,11 @@ function deform(state, layer, value) {
   }
 }
 
-function opacity(rule, value) {
-  if (!rule) return 1;
+function opacity(rules, value) {
+  return (rules || []).reduce((acc, rule) => acc * ruleValue(rule, value), 1);
+}
+
+function ruleValue(rule, value) {
   const vals = rule.params.map(value);
   const x = rule.combine === "min" ? Math.min(...vals) : Math.max(...vals);
   const { keys, values } = rule;
@@ -171,22 +177,45 @@ function opacity(rule, value) {
   return values[values.length - 1];
 }
 
-function switchDraws(state, sw, value, t) {
-  // nearest option wins; a change cross-fades from the previous option over sw.fade seconds
-  const v = value(sw.param);
-  let best = sw.options[0];
-  for (const o of sw.options) if (Math.abs(o[0] - v) < Math.abs(best[0] - v)) best = o;
+const ease = (p) => p * p * (3 - 2 * p);
+const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
+
+function switchState(state, sw, best, t) {
   let st = state.switchState[sw.id];
-  if (!st || t < st.lastT) st = state.switchState[sw.id] = { current: best[1], prev: null, since: -1e9, lastT: t };
-  if (best[1] !== st.current) {
-    // a jump in time (seek, still frames) switches instantly; continuous playback cross-fades
-    st.prev = t - st.lastT > sw.fade ? null : st.current;
-    st.current = best[1];
+  const jumped = !st || t < st.lastT || t - st.lastT > 0.5;   // seek or still frames: switch instantly
+  if (!st || (jumped && best !== st.current)) {
+    st = state.switchState[sw.id] = { current: best, from: null, since: t, lastT: t };
+  } else if (best !== st.current) {
+    st.from = st.current;
+    st.current = best;
     st.since = t;
   }
   st.lastT = t;
-  const f = Math.min(Math.max((t - st.since) / sw.fade, 0), 1);
-  return f < 1 && st.prev ? [[st.prev, 1], [st.current, f]] : [[st.current, 1]];
+  return st;
+}
+
+function switchDraws(state, sw, value, t) {
+  // A pose change passes through the rest pose: the old arm swings down and fades out at the end of
+  // phase 1, then the new arm fades in early in phase 2 while it swings up. Returns [id, alpha, swing].
+  const v = value(sw.param);
+  let best = sw.options[0];
+  for (const o of sw.options) if (Math.abs(o[0] - v) < Math.abs(best[0] - v)) best = o;
+  const st = switchState(state, sw, best[1], t);
+  const rest = sw.options[0][1];
+  if (!st.from) return [[st.current, 1, 1]];
+  const phase1 = st.from !== rest ? sw.fade : 0;
+  const phase2 = st.current !== rest ? sw.fade : 0;
+  const e = t - st.since;
+  if (e < phase1) {
+    const p = e / phase1;
+    return [[rest, 1, 1], [st.from, clamp01((1 - p) / 0.35), 1 - ease(p)]];
+  }
+  if (e - phase1 < phase2) {
+    const p = (e - phase1) / phase2;
+    return [[rest, 1, 1], [st.current, clamp01(p / 0.35), ease(p)]];
+  }
+  st.from = null;
+  return [[st.current, 1, 1]];
 }
 
 function drawMesh(state, layer, alpha, mask) {
@@ -217,9 +246,24 @@ function drawLayer(state, layer, alpha) {
   gl.disable(gl.STENCIL_TEST);
 }
 
+function planSwitches(state, value, t) {
+  // per switch: the layers to draw this frame with their alpha and swing
+  const plans = {};
+  for (const sw of Object.values(state.switches)) {
+    const covered = Math.max(0, ...(sw.overrides || []).map((id) => opacity(state.byId[id].opacity, value)));
+    plans[sw.id] = covered >= 0.999 ? [] : switchDraws(state, sw, value, t);   // a full override hides it
+  }
+  return plans;
+}
+
 function draw(state, t, params) {
   const value = makeReader(state.puppet, params);
-  for (const layer of state.layers) deform(state, layer, value);
+  const plans = planSwitches(state, value, t);
+  const swing = {};
+  for (const plan of Object.values(plans)) for (const [id, , s] of plan) swing[id] = s;
+  for (const layer of state.layers) {
+    deform(state, layer, layer.id in swing ? (n) => (n === SWING ? swing[layer.id] : value(n)) : value);
+  }
   const bg = BG ? BG.replace("#", "").match(/../g).map((h) => parseInt(h, 16) / 255) : null;
   gl.viewport(0, 0, W, H);
   gl.clearColor(bg ? bg[0] : 0, bg ? bg[1] : 0, bg ? bg[2] : 0, bg ? 1 : 0);
@@ -231,10 +275,7 @@ function draw(state, t, params) {
     if (layer.switch) {
       if (doneSwitches.has(layer.switch)) continue;
       doneSwitches.add(layer.switch);
-      const sw = state.switches[layer.switch];
-      const covered = Math.max(0, ...(sw.overrides || []).map((id) => opacity(state.byId[id].opacity, value)));
-      if (covered >= 0.999) continue;   // a fully shown override pose hides the switch
-      for (const [id, w] of switchDraws(state, state.switches[layer.switch], value, t)) {
+      for (const [id, w] of plans[layer.switch]) {
         drawLayer(state, state.byId[id], w * opacity(state.byId[id].opacity, value));
       }
       continue;

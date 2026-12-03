@@ -12,6 +12,7 @@ from content_farm.puppet.behavior import Act, apply_acts, blink_track, idle_trac
 from content_farm.puppet.bundle import puppet_document
 from content_farm.puppet.evaluate import deform_layer, opacity
 from content_farm.puppet.physics import hair_tracks
+from content_farm.puppet.poses import SWING_PARAM
 from content_farm.puppet.psd_layers import ArtDocument, ArtLayer, pad_rgba
 from content_farm.puppet.rig import LAYERS, PARAMS, build_puppet, layer_id
 
@@ -108,7 +109,7 @@ def test_build_puppet_rigs_every_layer(puppet):
     assert {k.param for k in by_id["eye_L_iris"].keyforms} >= {"ParamEyeBallX", "ParamEyeLOpen", "ParamAngleX"}
     assert by_id["arm_wave"].switch == "arm_pose" and by_id["arms_cheer"].switch is None
     used = {k.param for layer in puppet.layers for k in layer.keyforms}
-    assert used <= set(PARAMS)
+    assert used <= set(PARAMS) | {SWING_PARAM}
 
 
 def test_rest_pose_matches_rest_mesh(puppet):
@@ -132,6 +133,17 @@ def test_opacity_rules(puppet):
     assert opacity(by_id["eyes_closed"].opacity, {"ParamEyeLOpen": 0, "ParamEyeROpen": 1}, puppet) == 1.0
     assert opacity(by_id["eyes_closed"].opacity, {}, puppet) == 0.0
     assert opacity(by_id["mouth_a_line"].opacity, {"ParamMouthOpenY": 0.06}, puppet) == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize(("form", "shown"), [(-1.0, "o"), (0.0, "a"), (1.0, "smile")])
+def test_mouth_form_picks_one_open_shape(puppet, form, shown):
+    by_id = {layer.id: layer for layer in puppet.layers}
+    params = {"ParamMouthOpenY": 1.0, "ParamMouthForm": form}
+    for shape in ("a", "o", "smile"):
+        expected = 1.0 if shape == shown else 0.0
+        assert opacity(by_id[f"mouth_{shape}_cavity"].opacity, params, puppet) == pytest.approx(expected)
+    closed = {"ParamMouthOpenY": 0.0, "ParamMouthForm": form}
+    assert opacity(by_id[f"mouth_{shown}_cavity"].opacity, closed, puppet) == 0.0
 
 
 def test_document_is_json_serialisable(puppet):

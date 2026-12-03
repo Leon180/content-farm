@@ -58,14 +58,22 @@ Keyforms in this MVP:
   patch fades in for the last 12%. `eyes_smile` patch for `ParamEye*Smile`.
 - **Eyeballs**: iris translation, clipped.
 - **Mouth**: `mouth_a_skin` as the base, `mouth_closed_line` fades out while
-  the `a` cavity + line grow from a slit (`ParamMouthOpenY`); `ParamMouthForm`
-  narrows (o) or widens (smile).
+  an open mouth grows from a slit (`ParamMouthOpenY`). `ParamMouthForm` picks
+  which open mouth shows: `o` (< -0.25), `a` (middle, also narrows/widens) or
+  `smile` (> 0.25); speech sets it per syllable from the vowel.
 - **Brows**: raise/lower. **Breath**: chest band rises and widens.
 - **Hair**: `ParamHairFront/Side/Back` swing tips, roots fixed; values come
   from damped springs fed by head/body angles (lag + overshoot + tilt hang).
 - **Arms**: `ParamArmR` picks a pose layer (0 down, .25 palms, .5 chin,
-  .75 point, 1 wave) with a 0.18 s cross-fade; `ParamArmL` (cheer) and
-  `ParamMug` are overrides drawn on top.
+  .75 point, 1 wave); `ParamArmL` (cheer) and `ParamMug` are overrides drawn
+  on top. A pose change is an in-between, not a pop: the old arm swings down to
+  the down pose and fades, then the new arm swings up from it (0.32 s each).
+  `poses.py` measures each swing from where a pose layer differs from
+  `arm_down` (the arm), the shoulder and the angle between the arms, and bakes
+  it as a `@swing` keyform the renderer sweeps.
+- **Hand wave**: `ParamHandWave` -1..1 rocks the open hand of the wave pose
+  about the wrist; `behavior.hand_wave_track` drives it at 2.2 Hz while the
+  wave pose is up.
 
 ## Tuning
 
@@ -76,9 +84,10 @@ ranges) and constants at the top of `behavior.py` / `physics.py`. Rebuild with
 ## Known limits
 
 - Big head turns show the flat 2D art (hair_back fill, cheek edge); kept at 10 deg.
-- Hands do not move inside a pose (no wave motion yet); `arm_pet` is not rigged.
+- Swings are 2D rotations of flat art: arms crossing the torso smear a little
+  mid-swing (the cross-fade hides most of it). Only the wave pose moves its hand;
+  `arm_pet` is not rigged.
 - The cheer pose art is cut at the left of its layer, visible with body lean.
-- Pose switches are cross-fades, so sweater hems differ for a moment (art).
 - Not in this MVP: LLM brain with emotion tags, cat detection, OBS output. The
   page already follows the presenter frame protocol (`window.renderFrame`), so
   it can also become a `kind` in `assembly/edit/presenter_render.py`.
