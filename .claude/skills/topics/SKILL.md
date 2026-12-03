@@ -9,7 +9,19 @@ Find trending video topics. Category: $ARGUMENTS
 
 ## Categories
 
-If no category specified, cover all: `science`, `technology`, `psychology`, `history`, `space`, `culture`
+These categories are for the entertainment channel; the 學科地圖 education channel picks topics with its own dual-track method, not this skill. If no category is specified, cover all of the entertainment channel's focus categories (set 2026-11-17):
+
+| Category | Scope |
+|---|---|
+| `ai` | AI tools, AI news with a human angle, what AI changes for ordinary people |
+| `money` | 搞錢: side hustles, how businesses actually make money, pricing tricks, personal finance stories (no investment advice) |
+| `relationships` | 情感: dating, friendship, family, workplace psychology |
+| `fitness` | 健身健康: training, diet myths, sleep, body science |
+| `gaming` | 遊戲: game industry stories, design secrets, records, controversies |
+| `film` | 電影: behind-the-scenes, box-office stories, hidden details, industry economics |
+| `history` | 歷史八卦: gossip, scandals and odd true stories of historical figures |
+
+The older generic 冷知識 verticals (`science`, `space`, `culture`) are saturated, so cover them only when asked by name.
 
 ## Process
 
@@ -18,8 +30,10 @@ If no category specified, cover all: `science`, `technology`, `psychology`, `his
    - `"[category] 冷知識 熱門話題"` (zh-TW)
    - `"viral [category] facts most people don't know"`
    - `"Reddit TIL [category]"` for counter-intuitive facts
-   - For `culture` category: also search `"台灣 全球排名"`, `"台灣 世界第一"`, `"台灣冷知識"`
-   - For `space` category: also search `"太空 宇宙 最新發現"`, `"NASA 2026"`
+   - For `money`: also search `"副業 真實收入"`, `"商業模式 怎麼賺錢"`
+   - For `relationships`: also search `"Dcard 感情 熱門"`, `"PTT 感情版"`
+   - For `gaming` / `film`: also search `"遊戲 幕後 冷知識"`, `"電影 幕後 彩蛋"`, `"票房 失敗 原因"`
+   - For `history`: also search `"歷史人物 八卦"`, `"歷史 野史 真相"`
 
 2. **Filter for short-form potential** — good topics have:
    - A clear hook (surprising fact, counter-intuitive truth, mystery)
@@ -65,4 +79,4 @@ If no category specified, cover all: `science`, `technology`, `psychology`, `his
 - Each topic should be self-contained (no Part 1/Part 2)
 - Consider zh-TW audience interests and cultural relevance
 - Prefer suspense-reveal (懸念揭曉) topics over listicle-style ("X個你不知道的...")
-- Best-performing verticals by engagement: science > psychology > tech/AI > history > space
+- Within each category, prefer angles few channels cover; skip anything that is the same generic 冷知識 every channel already posts

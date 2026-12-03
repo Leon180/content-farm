@@ -62,3 +62,6 @@ material/
 # Raw third-party datasets and scraped corpora (personal data; repo is public)
 data/curriculum_map/raw/
 data/curriculum_map/regret_corpus/
+
+# local API tokens
+.secrets/
